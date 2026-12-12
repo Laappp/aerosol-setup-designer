@@ -1,0 +1,377 @@
+{
+  "version": 2,
+  "components": [
+    {
+      "id": "inlet",
+      "typeId": "inlet",
+      "x": 60,
+      "y": 190,
+      "rotation": 0,
+      "label": "Inlet",
+      "params": {}
+    },
+    {
+      "id": "sa",
+      "typeId": "splitter",
+      "x": 210,
+      "y": 190,
+      "rotation": 0,
+      "label": "Splitter A",
+      "params": {}
+    },
+    {
+      "id": "d1",
+      "typeId": "diluter",
+      "x": 380,
+      "y": 190,
+      "rotation": 0,
+      "label": "Diluter 1",
+      "params": {
+        "mode": "line",
+        "ratio": 10,
+        "dilFlow": 1
+      }
+    },
+    {
+      "id": "sb",
+      "typeId": "splitter",
+      "x": 560,
+      "y": 190,
+      "rotation": 0,
+      "label": "Splitter B",
+      "params": {}
+    },
+    {
+      "id": "d2",
+      "typeId": "diluter",
+      "x": 720,
+      "y": 190,
+      "rotation": 0,
+      "label": "Diluter 2",
+      "params": {
+        "mode": "ratio",
+        "ratio": 8,
+        "dilFlow": 1
+      }
+    },
+    {
+      "id": "smps",
+      "typeId": "tsi3938",
+      "x": 930,
+      "y": 190,
+      "rotation": 0,
+      "label": "SMPS",
+      "params": {
+        "flow": 0.8,
+        "dma": "TSI 3081A Long DMA",
+        "cpc": "TSI CPC 3750",
+        "sizeMode": "range",
+        "sizeMin": 10,
+        "sizeMax": 800,
+        "size": 100
+      }
+    },
+    {
+      "id": "cpc",
+      "typeId": "tsi3775",
+      "x": 210,
+      "y": 390,
+      "rotation": 90,
+      "label": "CPC",
+      "params": {
+        "flow": 1,
+        "cutoff": 4
+      }
+    },
+    {
+      "id": "opc",
+      "typeId": "tsi3330",
+      "x": 560,
+      "y": 390,
+      "rotation": 90,
+      "label": "OPC",
+      "params": {
+        "flow": 1.2
+      }
+    },
+    {
+      "id": "hepa",
+      "typeId": "filter",
+      "x": 110,
+      "y": 70,
+      "rotation": 0,
+      "label": "HEPA",
+      "params": {}
+    },
+    {
+      "id": "mfc",
+      "typeId": "mfc",
+      "x": 280,
+      "y": 70,
+      "rotation": 0,
+      "label": "MFC",
+      "params": {
+        "flow": 1.17
+      }
+    }
+  ],
+  "tubes": [
+    {
+      "id": "t1",
+      "name": "T1",
+      "from": {
+        "component": "inlet",
+        "port": "out"
+      },
+      "to": {
+        "component": "sa",
+        "port": "l"
+      },
+      "materialId": "ss",
+      "diameter": 6,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t2",
+      "name": "T2",
+      "from": {
+        "component": "sa",
+        "port": "b"
+      },
+      "to": {
+        "component": "cpc",
+        "port": "in"
+      },
+      "materialId": "ss",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t3",
+      "name": "T3",
+      "from": {
+        "component": "sa",
+        "port": "r"
+      },
+      "to": {
+        "component": "d1",
+        "port": "in"
+      },
+      "materialId": "csil",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t4",
+      "name": "T4",
+      "from": {
+        "component": "d1",
+        "port": "out"
+      },
+      "to": {
+        "component": "sb",
+        "port": "l"
+      },
+      "materialId": "csil",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t5",
+      "name": "T5",
+      "from": {
+        "component": "sb",
+        "port": "b"
+      },
+      "to": {
+        "component": "opc",
+        "port": "in"
+      },
+      "materialId": "csil",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t6",
+      "name": "T6",
+      "from": {
+        "component": "sb",
+        "port": "r"
+      },
+      "to": {
+        "component": "d2",
+        "port": "in"
+      },
+      "materialId": "csil",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t7",
+      "name": "T7",
+      "from": {
+        "component": "d2",
+        "port": "out"
+      },
+      "to": {
+        "component": "smps",
+        "port": "in"
+      },
+      "materialId": "csil",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t8",
+      "name": "T8",
+      "from": {
+        "component": "hepa",
+        "port": "b"
+      },
+      "to": {
+        "component": "mfc",
+        "port": "in"
+      },
+      "materialId": "ptfe",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    },
+    {
+      "id": "t9",
+      "name": "T9",
+      "from": {
+        "component": "mfc",
+        "port": "out"
+      },
+      "to": {
+        "component": "d1",
+        "port": "dil"
+      },
+      "materialId": "ptfe",
+      "diameter": 4,
+      "length": null,
+      "waypoints": []
+    }
+  ],
+  "materials": [
+    {
+      "id": "ss",
+      "name": "Stainless steel",
+      "color": "#7a8798",
+      "dash": ""
+    },
+    {
+      "id": "csil",
+      "name": "Conductive silicone",
+      "color": "#1f2328",
+      "dash": "8 3"
+    },
+    {
+      "id": "ptfe",
+      "name": "PTFE",
+      "color": "#e08a00",
+      "dash": "2 3"
+    },
+    {
+      "id": "cptfe",
+      "name": "Conductive PTFE",
+      "color": "#7c3aed",
+      "dash": "8 3 2 3 2 3"
+    },
+    {
+      "id": "tygon",
+      "name": "Tygon",
+      "color": "#0f9d8a",
+      "dash": "4 3"
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "color": "#b87333",
+      "dash": "12 3 2 3"
+    }
+  ],
+  "customTypes": [
+    {
+      "id": "tsi3938",
+      "name": "TSI SMPS 3938",
+      "make": "TSI",
+      "info": "Scanning mobility particle sizer. A neutralizer and DMA select one mobility size at a time and a CPC counts it; a voltage scan gives the size distribution.",
+      "category": "Instruments",
+      "behavior": "instrument",
+      "shape": "box",
+      "width": 160,
+      "height": 100,
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "offset": 0.5
+        }
+      ],
+      "kind": "smps",
+      "params": {
+        "flow": 0.3,
+        "dma": "TSI 3081A Long DMA",
+        "cpc": "TSI CPC 3750",
+        "sizeMode": "range",
+        "sizeMin": 10,
+        "sizeMax": 800,
+        "size": 100
+      }
+    },
+    {
+      "id": "tsi3775",
+      "name": "TSI CPC 3775",
+      "make": "TSI",
+      "info": "Condensation particle counter. Particles grow in supersaturated butanol vapour and are counted optically.",
+      "category": "Instruments",
+      "behavior": "instrument",
+      "shape": "box",
+      "width": 100,
+      "height": 80,
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "offset": 0.5
+        }
+      ],
+      "kind": "cpc",
+      "params": {
+        "flow": 0.3,
+        "cutoff": 4
+      }
+    },
+    {
+      "id": "tsi3330",
+      "name": "TSI OPS 3330",
+      "make": "TSI",
+      "info": "Optical particle sizer. Sizes single particles by scattered laser light, about 0.3–10 µm.",
+      "category": "Instruments",
+      "behavior": "instrument",
+      "shape": "box",
+      "width": 100,
+      "height": 60,
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "offset": 0.5
+        }
+      ],
+      "params": {
+        "flow": 1
+      }
+    }
+  ],
+  "nextTube": 10
+}

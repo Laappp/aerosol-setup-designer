@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerosol Setup Designer — symbol styles</title>
+<style>
+  body { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c2430; background: #f4f5f7; margin: 0; padding: 24px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6a7482; margin: 26px 0 8px; }
+  p { margin: 0 0 12px; color: #4a5462; max-width: 900px; }
+  .fig { background: #fff; border: 1px solid #d9dde3; border-radius: 8px; padding: 12px; max-width: 1240px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-width: 1264px; }
+  .card { background: #fff; border: 1px solid #d9dde3; border-radius: 8px; padding: 8px; text-align: center; }
+  .card svg { width: 100%; height: 110px; display: block; }
+  .card b { display: block; }
+  .card span { color: #6a7482; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- shared symbol definitions: black line art, drawn around the origin -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-width="1"/>
+    </pattern>
+    <g id="s-cpc" fill="#fff" stroke="#000" stroke-width="1.4">
+      <rect x="-30" y="-36" width="60" height="72"/>
+      <rect x="-11" y="2" width="22" height="26" fill="url(#hatch)"/>
+      <rect x="-6" y="-20" width="12" height="22"/>
+      <circle cx="0" cy="-26" r="6"/>
+      <path d="M-22 -26H-6" stroke-dasharray="3 2"/>
+      <rect x="-26" y="-29" width="5" height="6" fill="#000"/>
+    </g>
+    <g id="s-dma" fill="#fff" stroke="#000" stroke-width="1.4">
+      <path d="M-12 -40H12V28L4 42H-4L-12 28Z"/>
+      <path d="M0 -34V20" stroke-width="4"/>
+      <path d="M-12 -30H-22M12 -30H22M-12 22H-22" />
+    </g>
+    <g id="s-smps" fill="none" stroke="#000" stroke-width="1.4">
+      <rect x="-44" y="-46" width="88" height="92" stroke-dasharray="5 3" fill="#fff"/>
+      <use href="#s-dma" transform="translate(-18,-2) scale(.8)"/>
+      <use href="#s-cpc" transform="translate(20,6) scale(.6)"/>
+      <path d="M-18 32V38H20V28"/>
+    </g>
+    <g id="s-opc" fill="#fff" stroke="#000" stroke-width="1.4">
+      <rect x="-34" y="-26" width="68" height="52"/>
+      <rect x="-29" y="-5" width="9" height="10" fill="#000"/>
+      <path d="M-20 0H16" stroke-dasharray="3 2"/>
+      <path d="M0 -26V26" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2.5" fill="#000"/>
+      <path d="M18 -8L28 0L18 8Z"/>
+    </g>
+    <g id="s-imp" fill="#fff" stroke="#000" stroke-width="1.4">
+      <rect x="-18" y="-38" width="36" height="76"/>
+      <path d="M-18 -26H-3M3 -26H18 M-18 -13H-3M3 -13H18 M-18 0H-3M3 0H18 M-18 13H-3M3 13H18 M-18 26H-3M3 26H18"/>
+      <path d="M-8 -20H8M-8 -7H8M-8 6H8M-8 19H8M-8 32H8" stroke-width="2.4"/>
+    </g>
+    <g id="s-box" fill="#fff" stroke="#000" stroke-width="1.4">
+      <rect x="-36" y="-24" width="72" height="48"/>
+    </g>
+    <g id="s-dil" fill="#fff" stroke="#000" stroke-width="1.4">
+      <path d="M-36 -14L-10 -5H10L36 -14V14L10 5H-10L-36 14Z"/>
+      <path d="M0 -5V-24"/>
+    </g>
+    <g id="s-pump" fill="#fff" stroke="#000" stroke-width="1.4">
+      <circle r="18"/>
+      <path d="M-9 -15.6L18 0L-9 15.6" fill="none"/>
+    </g>
+    <g id="s-mfc" fill="#fff" stroke="#000" stroke-width="1.4">
+      <path d="M-14 -9L14 9V-9L-14 9Z"/>
+      <path d="M0 0V-18"/>
+      <circle cx="0" cy="-27" r="9"/>
+      <text x="0" y="-24" font-size="8" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#000" stroke="none">FC</text>
+    </g>
+    <g id="s-filter" fill="#fff" stroke="#000" stroke-width="1.4">
+      <rect x="-22" y="-13" width="44" height="26" fill="url(#hatch)"/>
+    </g>
+    <g id="s-valve" fill="#fff" stroke="#000" stroke-width="1.4">
+      <path d="M-14 -9L14 9V-9L-14 9Z"/>
+    </g>
+    <g id="s-inlet" fill="#fff" stroke="#000" stroke-width="1.4">
+      <path d="M-20 -16H20L6 4V20H-6V4Z"/>
+    </g>
+    <g id="s-split"><circle r="4" fill="#000"/></g>
+    <path id="arr" d="M-5 -4L5 0L-5 4Z" fill="#000"/>
+  </defs>
+</svg>
+
+<h1>Publication style</h1>
+<p>Same setup as the first mockup, drawn the way journal figures do it: black line art, no colored fills, square corners, each instrument drawn by its measuring principle, standard flow-sheet symbols for pump, valve, flow controller and filter, Arial labels with SI notation. Tubing material is shown by color and line pattern together, so it survives grayscale printing.</p>
+
+<div class="fig">
+<svg viewBox="0 0 1000 400" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#000">
+  <!-- tubes -->
+  <g fill="none" stroke-width="2">
+    <path d="M80 150H190" stroke="#000" stroke-width="3"/>
+    <path d="M190 150V264" stroke="#000"/>
+    <path d="M190 150H324" stroke="#000" stroke-dasharray="8 3"/>
+    <path d="M396 150H540" stroke="#000" stroke-dasharray="8 3"/>
+    <path d="M540 150V274" stroke="#000" stroke-dasharray="8 3"/>
+    <path d="M540 150H654" stroke="#000" stroke-dasharray="8 3"/>
+    <path d="M726 150H836" stroke="#000" stroke-dasharray="8 3"/>
+    <path d="M172 50H256" stroke="#c26a00" stroke-dasharray="2 3"/>
+    <path d="M284 50H360V126" stroke="#c26a00" stroke-dasharray="2 3"/>
+  </g>
+  <!-- direction arrows -->
+  <use href="#arr" x="140" y="150"/>
+  <use href="#arr" transform="translate(190,215) rotate(90)"/>
+  <use href="#arr" x="262" y="150"/>
+  <use href="#arr" x="470" y="150"/>
+  <use href="#arr" transform="translate(540,220) rotate(90)"/>
+  <use href="#arr" x="602" y="150"/>
+  <use href="#arr" x="784" y="150"/>
+  <use href="#arr" x="216" y="50" fill="#c26a00"/>
+  <use href="#arr" transform="translate(360,92) rotate(90)"/>
+
+  <!-- components -->
+  <use href="#s-inlet" transform="translate(60,150) rotate(-90)"/>
+  <use href="#s-split" x="190" y="150"/>
+  <use href="#s-dil" x="360" y="150"/>
+  <use href="#s-split" x="540" y="150"/>
+  <use href="#s-dil" x="690" y="150"/>
+  <use href="#s-smps" x="880" y="150"/>
+  <use href="#s-cpc" x="190" y="300"/>
+  <use href="#s-opc" x="540" y="300"/>
+  <use href="#s-filter" x="150" y="50"/>
+  <use href="#s-mfc" x="270" y="50"/>
+
+  <!-- tube labels -->
+  <g text-anchor="middle">
+    <text x="133" y="128"><tspan font-weight="bold">T1</tspan> 1.13 L min⁻¹</text><text x="133" y="140" fill="#555">0.67 m s⁻¹</text>
+    <text x="259" y="128"><tspan font-weight="bold">T3</tspan> 0.13 L min⁻¹</text><text x="259" y="140" fill="#555">0.17 m s⁻¹</text>
+    <text x="466" y="128"><tspan font-weight="bold">T4</tspan> 1.30 L min⁻¹</text><text x="466" y="140" fill="#555">1.72 m s⁻¹</text>
+    <text x="599" y="128"><tspan font-weight="bold">T6</tspan> 0.10 L min⁻¹</text><text x="599" y="140" fill="#555">0.13 m s⁻¹</text>
+    <text x="781" y="128"><tspan font-weight="bold">T7</tspan> 0.80 L min⁻¹</text><text x="781" y="140" fill="#555">1.06 m s⁻¹</text>
+    <text x="214" y="28"><tspan font-weight="bold">T8</tspan> 1.17 L min⁻¹</text><text x="214" y="40" fill="#555">1.55 m s⁻¹</text>
+  </g>
+  <text x="198" y="205"><tspan font-weight="bold">T2</tspan> 1.00 L min⁻¹</text><text x="198" y="217" fill="#555">1.33 m s⁻¹</text>
+  <text x="548" y="205"><tspan font-weight="bold">T5</tspan> 1.20 L min⁻¹</text><text x="548" y="217" fill="#555">1.59 m s⁻¹</text>
+  <text x="368" y="85"><tspan font-weight="bold">T9</tspan> 1.17 L min⁻¹</text><text x="368" y="97" fill="#555">1.55 m s⁻¹</text>
+
+  <!-- component labels -->
+  <g text-anchor="middle" font-size="11">
+    <text x="60" y="188" font-weight="bold">Inlet</text>
+    <text x="360" y="180" font-weight="bold">Diluter 1</text><text x="360" y="193">1 : 10</text>
+    <text x="690" y="180" font-weight="bold">Diluter 2</text><text x="690" y="193">1 : 8</text>
+    <text x="880" y="212" font-weight="bold">SMPS</text><text x="880" y="225">0.80 L min⁻¹</text><text x="880" y="238" font-style="italic">DR = 80</text>
+    <text x="190" y="352" font-weight="bold">CPC</text><text x="190" y="365">1.00 L min⁻¹</text><text x="190" y="378" font-style="italic">DR = 1</text>
+    <text x="540" y="342" font-weight="bold">OPC</text><text x="540" y="355">1.20 L min⁻¹</text><text x="540" y="368" font-style="italic">DR = 10</text>
+    <text x="150" y="78" font-weight="bold">HEPA</text>
+    <text x="270" y="76" font-weight="bold">MFC</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="10">
+    <path d="M700 330H740" stroke="#000" stroke-width="2"/><text x="748" y="333">Stainless steel</text>
+    <path d="M700 348H740" stroke="#000" stroke-width="2" stroke-dasharray="8 3"/><text x="748" y="351">Conductive silicone</text>
+    <path d="M700 366H740" stroke="#c26a00" stroke-width="2" stroke-dasharray="2 3"/><text x="748" y="369">PTFE</text>
+    <text x="700" y="388" fill="#555">Line width scales with inner diameter</text>
+  </g>
+</svg>
+</div>
+
+<h2>Instrument style options (CPC shown)</h2>
+<div class="grid">
+  <div class="card"><svg viewBox="-60 -55 120 110"><rect x="-44" y="-28" width="88" height="56" rx="7" fill="#fff" stroke="#1c2430" stroke-width="1.6"/><text y="-2" text-anchor="middle" font-size="12" font-weight="600">CPC</text><text y="14" text-anchor="middle" font-size="10" fill="#6a7482">1.00 L/min</text></svg><b>A. Rounded box</b><span>current mockup</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110" font-family="Arial"><rect x="-40" y="-26" width="80" height="52" fill="#fff" stroke="#000" stroke-width="1.4"/><text y="-2" text-anchor="middle" font-size="12" font-weight="bold">CPC</text><text y="13" text-anchor="middle" font-size="9">1.00 L min⁻¹</text></svg><b>B. Journal box</b><span>square, black, typographic</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-cpc"/></svg><b>C. Principle pictogram</b><span>saturator, condenser, optics</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><rect x="-40" y="-36" width="80" height="72" fill="#fff" stroke="#000" stroke-width="1.2" stroke-dasharray="4 3"/><text y="-2" text-anchor="middle" font-size="10" fill="#6a7482">your own</text><text y="12" text-anchor="middle" font-size="10" fill="#6a7482">.svg drawing</text></svg><b>D. Imported SVG</b><span>per custom instrument</span></div>
+</div>
+
+<h2>Instrument pictograms</h2>
+<div class="grid">
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-cpc"/></svg><b>CPC</b><span>condensation counter</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-dma"/></svg><b>DMA</b><span>mobility classifier</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-smps"/></svg><b>SMPS</b><span>DMA + CPC</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-opc"/></svg><b>OPC / APS</b><span>optical counter</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-imp"/></svg><b>Impactor / ELPI</b><span>cascade stages</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-box"/><text y="4" text-anchor="middle" font-size="10" font-family="Arial">Name</text></svg><b>Generic</b><span>fallback box</span></div>
+</div>
+
+<h2>Flow components</h2>
+<div class="grid">
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-inlet"/></svg><b>Inlet</b><span>sampling funnel</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-dil"/></svg><b>Diluter</b><span>ejector / venturi</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-pump"/></svg><b>Pump</b><span>flow-sheet symbol</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-mfc" y="14"/></svg><b>MFC</b><span>control valve + FC</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-filter"/></svg><b>Filter</b><span>hatched element</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><use href="#s-valve"/></svg><b>Valve</b><span>flow-sheet symbol</span></div>
+  <div class="card"><svg viewBox="-60 -55 120 110"><path d="M-30 0H30M0 0V30" stroke="#000" stroke-width="2"/><use href="#s-split"/></svg><b>Splitter</b><span>junction dot</span></div>
+</div>
+
+</body>
+</html>

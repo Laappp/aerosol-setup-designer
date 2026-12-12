@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerosol Setup Designer — mockup</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --line: #d9dde3; --text: #1c2430; --muted: #6a7482;
+    --accent: #2563eb; --accent-soft: #e6eefc;
+    --ss: #7a8798; --sil: #1f2328; --ptfe: #e08a00;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg);
+         display: grid; grid-template-rows: 44px 1fr 230px; grid-template-columns: 210px 1fr 290px;
+         grid-template-areas: "bar bar bar" "lib canvas insp" "table table table"; min-width: 1100px; }
+  header { grid-area: bar; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+  header strong { margin-right: 14px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
+  .spacer { flex: 1; }
+  .ok { color: #17803d; font-weight: 600; }
+  aside, section { background: var(--panel); overflow: auto; }
+  #lib { grid-area: lib; border-right: 1px solid var(--line); padding: 10px; }
+  #insp { grid-area: insp; border-left: 1px solid var(--line); padding: 12px; }
+  #canvas { grid-area: canvas; background: #fbfcfd; overflow: hidden; position: relative; }
+  #canvas svg { width: 100%; height: 100%; display: block; }
+  #table { grid-area: table; border-top: 1px solid var(--line); }
+  h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  h3:first-child { margin-top: 0; }
+  input, select { font: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; width: 100%; background: #fff; color: var(--text); }
+  .item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 5px; }
+  .item:hover { background: var(--bg); }
+  .item svg { flex: none; }
+  .item small { color: var(--muted); margin-left: auto; }
+  .add { color: var(--accent); margin-top: 8px; }
+  .field { display: grid; grid-template-columns: 100px 1fr 26px; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .field span:last-child { color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .kv b { font-variant-numeric: tabular-nums; }
+  .title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .sub { color: var(--muted); margin-bottom: 12px; }
+  .tablebar { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .tablebar b { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 12px; border-bottom: 1px solid #eceef1; white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; position: sticky; top: 0; background: var(--panel); }
+  td.n, th.n { text-align: right; }
+  tr.sel td { background: var(--accent-soft); }
+  .sw { display: inline-block; width: 22px; height: 5px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+  .empty { color: #b0b7c1; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Aerosol Setup Designer</strong>
+  <button class="btn">Open</button><button class="btn">Save</button>
+  <span class="sep"></span>
+  <button class="btn">Undo</button><button class="btn">Redo</button>
+  <span class="sep"></span>
+  <button class="btn primary">Export SVG</button><button class="btn">Export PNG</button>
+  <span class="spacer"></span>
+  <span class="ok">Flows solved · 0 warnings</span>
+</header>
+
+<aside id="lib">
+  <input placeholder="Search components">
+  <h3>Flow</h3>
+  <div class="item"><svg width="22" height="16"><path d="M2 2 L12 8 L2 14 Z" fill="none" stroke="#1c2430" stroke-width="1.5"/><line x1="12" y1="8" x2="21" y2="8" stroke="#1c2430" stroke-width="1.5"/></svg>Inlet</div>
+  <div class="item"><svg width="22" height="16"><circle cx="11" cy="8" r="4" fill="#1c2430"/><path d="M1 8H21M11 8V16" stroke="#1c2430" stroke-width="1.5"/></svg>Splitter</div>
+  <div class="item"><svg width="22" height="16"><path d="M3 2 L19 14 V2 L3 14 Z" fill="none" stroke="#1c2430" stroke-width="1.5"/></svg>Valve</div>
+  <div class="item"><svg width="22" height="16"><rect x="3" y="2" width="16" height="12" fill="none" stroke="#1c2430" stroke-width="1.5"/><path d="M7 2V14M11 2V14M15 2V14" stroke="#1c2430"/></svg>HEPA filter</div>
+  <div class="item"><svg width="22" height="16"><rect x="3" y="2" width="16" height="12" rx="2" fill="none" stroke="#1c2430" stroke-width="1.5"/><path d="M6 11 L11 5 L16 11" fill="none" stroke="#1c2430"/></svg>Mass flow controller</div>
+  <div class="item"><svg width="22" height="16"><circle cx="11" cy="8" r="6" fill="none" stroke="#1c2430" stroke-width="1.5"/><path d="M8 4 L17 8 L8 12" fill="none" stroke="#1c2430"/></svg>Vacuum pump</div>
+  <div class="item"><svg width="22" height="16"><path d="M2 8H14M14 3 L20 8 L14 13" fill="none" stroke="#1c2430" stroke-width="1.5"/></svg>Vent</div>
+  <h3>Diluters</h3>
+  <div class="item"><svg width="22" height="16"><rect x="3" y="3" width="16" height="11" rx="2" fill="none" stroke="#1c2430" stroke-width="1.5"/><path d="M11 0V6" stroke="#1c2430" stroke-width="1.5"/></svg>Diluter</div>
+  <h3>Instruments</h3>
+  <div class="item">CPC<small>1.0 L/min</small></div>
+  <div class="item">SMPS<small>0.8 L/min</small></div>
+  <div class="item">OPC<small>1.2 L/min</small></div>
+  <div class="item">APS<small>5.0 L/min</small></div>
+  <div class="item">ELPI<small>10 L/min</small></div>
+  <div class="item add">+ Custom instrument…</div>
+</aside>
+
+<section id="canvas">
+<svg viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet" font-family="system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#dfe3e8"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="540" fill="url(#grid)"/>
+
+  <!-- tubes: color = material, width = inner diameter -->
+  <g fill="none" stroke-linejoin="round">
+    <path d="M210 198V360" stroke="#2563eb" stroke-opacity=".3" stroke-width="14" stroke-linecap="round"/>
+    <path d="M84 190H202"  stroke="#7a8798" stroke-width="6"/>
+    <path d="M210 198V360" stroke="#7a8798" stroke-width="4"/>
+    <path d="M218 190H330" stroke="#1f2328" stroke-width="4"/>
+    <path d="M430 190H552" stroke="#1f2328" stroke-width="4"/>
+    <path d="M560 198V360" stroke="#1f2328" stroke-width="4"/>
+    <path d="M568 190H670" stroke="#1f2328" stroke-width="4"/>
+    <path d="M770 190H880" stroke="#1f2328" stroke-width="4"/>
+    <path d="M170 70H270"  stroke="#e08a00" stroke-width="4"/>
+    <path d="M330 70H380V162" stroke="#e08a00" stroke-width="4"/>
+  </g>
+
+  <!-- flow direction arrows -->
+  <g>
+    <path d="M150 183 L162 190 L150 197Z" fill="#7a8798"/>
+    <path d="M203 300 L210 312 L217 300Z" fill="#7a8798"/>
+    <path d="M280 183 L292 190 L280 197Z" fill="#1f2328"/>
+    <path d="M497 183 L509 190 L497 197Z" fill="#1f2328"/>
+    <path d="M553 300 L560 312 L567 300Z" fill="#1f2328"/>
+    <path d="M625 183 L637 190 L625 197Z" fill="#1f2328"/>
+    <path d="M818 183 L830 190 L818 197Z" fill="#1f2328"/>
+    <path d="M222 63 L234 70 L222 77Z" fill="#e08a00"/>
+    <path d="M373 120 L380 132 L387 120Z" fill="#e08a00"/>
+  </g>
+
+  <!-- tube labels -->
+  <g font-size="11" fill="#1c2430" stroke="#fbfcfd" stroke-width="3" paint-order="stroke" text-anchor="middle">
+    <text x="130" y="163"><tspan font-weight="700">T1</tspan> 1.13 L/min</text><text x="130" y="176" fill="#6a7482">0.67 m/s</text>
+    <text x="268" y="163"><tspan font-weight="700">T3</tspan> 0.13 L/min</text><text x="268" y="176" fill="#6a7482">0.17 m/s</text>
+    <text x="480" y="163"><tspan font-weight="700">T4</tspan> 1.30 L/min</text><text x="480" y="176" fill="#6a7482">1.72 m/s</text>
+    <text x="612" y="163"><tspan font-weight="700">T6</tspan> 0.10 L/min</text><text x="612" y="176" fill="#6a7482">0.13 m/s</text>
+    <text x="825" y="163"><tspan font-weight="700">T7</tspan> 0.80 L/min</text><text x="825" y="176" fill="#6a7482">1.06 m/s</text>
+    <text x="210" y="43"><tspan font-weight="700">T8</tspan> 1.17 L/min</text><text x="210" y="56" fill="#6a7482">1.55 m/s</text>
+  </g>
+  <g font-size="11" fill="#1c2430" stroke="#fbfcfd" stroke-width="3" paint-order="stroke">
+    <text x="224" y="262"><tspan font-weight="700">T2</tspan> 1.00 L/min</text><text x="224" y="275" fill="#6a7482">1.33 m/s</text>
+    <text x="574" y="262"><tspan font-weight="700">T5</tspan> 1.20 L/min</text><text x="574" y="275" fill="#6a7482">1.59 m/s</text>
+    <text x="392" y="100"><tspan font-weight="700">T9</tspan> 1.17 L/min</text><text x="392" y="113" fill="#6a7482">1.55 m/s</text>
+  </g>
+
+  <!-- components -->
+  <g stroke="#1c2430" stroke-width="1.6" fill="#ffffff">
+    <!-- inlet -->
+    <path d="M36 166 L84 190 L36 214 Z"/>
+    <!-- splitters -->
+    <circle cx="210" cy="190" r="8" fill="#1c2430"/>
+    <circle cx="560" cy="190" r="8" fill="#1c2430"/>
+    <!-- diluters -->
+    <rect x="330" y="162" width="100" height="56" rx="6" fill="#eef6ff"/>
+    <rect x="670" y="162" width="100" height="56" rx="6" fill="#eef6ff"/>
+    <!-- instruments -->
+    <rect x="160" y="360" width="100" height="60" rx="6"/>
+    <rect x="510" y="360" width="100" height="60" rx="6"/>
+    <rect x="880" y="160" width="100" height="60" rx="6"/>
+    <!-- filter -->
+    <rect x="110" y="50" width="60" height="40" rx="3"/>
+    <path d="M125 50V90M140 50V90M155 50V90" stroke-width="1"/>
+    <!-- MFC -->
+    <rect x="270" y="50" width="60" height="40" rx="6"/>
+  </g>
+
+  <g font-size="12" fill="#1c2430" text-anchor="middle">
+    <text x="56" y="232" font-weight="600">Inlet</text>
+    <text x="380" y="186" font-weight="600">Diluter 1</text><text x="380" y="204" fill="#2563eb">1 : 10</text>
+    <text x="720" y="186" font-weight="600">Diluter 2</text><text x="720" y="204" fill="#2563eb">1 : 8</text>
+    <text x="210" y="386" font-weight="600">CPC</text><text x="210" y="403" fill="#6a7482">1.00 L/min</text>
+    <text x="560" y="386" font-weight="600">OPC</text><text x="560" y="403" fill="#6a7482">1.20 L/min</text>
+    <text x="930" y="186" font-weight="600">SMPS</text><text x="930" y="203" fill="#6a7482">0.80 L/min</text>
+    <text x="140" y="106" font-weight="600">HEPA · clean air</text>
+    <text x="300" y="68" font-weight="600">MFC</text><text x="300" y="82" font-size="10" fill="#6a7482">1.17 L/min</text>
+  </g>
+
+  <!-- total dilution ratio badges -->
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <rect x="181" y="428" width="58" height="20" rx="10" fill="#17803d"/><text x="210" y="442">DR 1</text>
+    <rect x="531" y="428" width="58" height="20" rx="10" fill="#b45309"/><text x="560" y="442">DR 10</text>
+    <rect x="901" y="228" width="58" height="20" rx="10" fill="#b91c1c"/><text x="930" y="242">DR 80</text>
+  </g>
+
+  <!-- legend (part of export) -->
+  <g font-size="11" fill="#1c2430">
+    <rect x="24" y="478" width="530" height="42" rx="6" fill="#ffffff" stroke="#d9dde3"/>
+    <text x="36" y="495" font-weight="700">Tubing</text>
+    <path d="M36 508H70" stroke="#7a8798" stroke-width="5"/><text x="76" y="512">Stainless steel</text>
+    <path d="M176 508H210" stroke="#1f2328" stroke-width="5"/><text x="216" y="512">Conductive silicone</text>
+    <path d="M346 508H380" stroke="#e08a00" stroke-width="5"/><text x="386" y="512">PTFE</text>
+    <text x="430" y="512" fill="#6a7482">width = inner d.</text>
+  </g>
+</svg>
+</section>
+
+<aside id="insp">
+  <div class="title">Tube T2</div>
+  <div class="sub">Splitter A → CPC</div>
+  <h3>Properties</h3>
+  <div class="field"><span>Material</span><select><option>Stainless steel</option></select><span></span></div>
+  <div class="field"><span>Inner diameter</span><input value="4.0"><span>mm</span></div>
+  <div class="field"><span>Length</span><input placeholder="not set"><span>m</span></div>
+  <h3>Calculated</h3>
+  <div class="kv"><span>Flow</span><b>1.00 L/min</b></div>
+  <div class="kv"><span>Velocity</span><b>1.33 m/s</b></div>
+  <div class="kv"><span>Total dilution</span><b>1</b></div>
+</aside>
+
+<section id="table">
+  <div class="tablebar"><b>Tubing sections</b><span class="spacer"></span><button class="btn">Export CSV</button></div>
+  <table>
+    <thead><tr><th>ID</th><th>From</th><th>To</th><th>Material</th><th class="n">Inner d. (mm)</th><th class="n">Length (m)</th><th class="n">Flow (L/min)</th><th class="n">Velocity (m/s)</th><th class="n">Total dilution</th></tr></thead>
+    <tbody>
+      <tr><td>T1</td><td>Inlet</td><td>Splitter A</td><td><i class="sw" style="background:var(--ss)"></i>Stainless steel</td><td class="n">6.0</td><td class="n empty">—</td><td class="n">1.13</td><td class="n">0.67</td><td class="n">1</td></tr>
+      <tr class="sel"><td>T2</td><td>Splitter A</td><td>CPC</td><td><i class="sw" style="background:var(--ss)"></i>Stainless steel</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">1.00</td><td class="n">1.33</td><td class="n">1</td></tr>
+      <tr><td>T3</td><td>Splitter A</td><td>Diluter 1</td><td><i class="sw" style="background:var(--sil)"></i>Conductive silicone</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">0.13</td><td class="n">0.17</td><td class="n">1</td></tr>
+      <tr><td>T4</td><td>Diluter 1</td><td>Splitter B</td><td><i class="sw" style="background:var(--sil)"></i>Conductive silicone</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">1.30</td><td class="n">1.72</td><td class="n">10</td></tr>
+      <tr><td>T5</td><td>Splitter B</td><td>OPC</td><td><i class="sw" style="background:var(--sil)"></i>Conductive silicone</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">1.20</td><td class="n">1.59</td><td class="n">10</td></tr>
+      <tr><td>T6</td><td>Splitter B</td><td>Diluter 2</td><td><i class="sw" style="background:var(--sil)"></i>Conductive silicone</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">0.10</td><td class="n">0.13</td><td class="n">10</td></tr>
+      <tr><td>T7</td><td>Diluter 2</td><td>SMPS</td><td><i class="sw" style="background:var(--sil)"></i>Conductive silicone</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">0.80</td><td class="n">1.06</td><td class="n">80</td></tr>
+      <tr><td>T8</td><td>HEPA filter</td><td>MFC</td><td><i class="sw" style="background:var(--ptfe)"></i>PTFE</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">1.17</td><td class="n">1.55</td><td class="n">clean air</td></tr>
+      <tr><td>T9</td><td>MFC</td><td>Diluter 1</td><td><i class="sw" style="background:var(--ptfe)"></i>PTFE</td><td class="n">4.0</td><td class="n empty">—</td><td class="n">1.17</td><td class="n">1.55</td><td class="n">clean air</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

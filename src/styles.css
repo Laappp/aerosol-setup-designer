@@ -1,0 +1,1017 @@
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --line: #d9dde3;
+  --text: #1c2430;
+  --muted: #6a7482;
+  --accent: #2563eb;
+  --accent-soft: #e6eefc;
+  --bad: #b91c1c;
+  --ok: #17803d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 210px 1fr 290px;
+  grid-template-areas: 'bar bar bar' 'lib canvas insp' 'table table table';
+  min-width: 1000px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #1d4fd0;
+}
+
+button.link {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 6px;
+  margin-top: 6px;
+}
+
+button.link.inline {
+  padding: 0;
+  margin: 0;
+}
+
+button.mini {
+  border: none;
+  background: none;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+input,
+select {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 6px;
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.toolbar {
+  grid-area: bar;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* A window too narrow for all the buttons gets a second row. */
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.toolbar strong {
+  margin-right: 12px;
+}
+
+.sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 6px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.themepick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.themepick select {
+  width: auto;
+}
+
+/* Name of the setup file and whether it has unsaved changes. */
+.filestate {
+  /* A fixed width: the text changing must not rewrap the toolbar, which would move the canvas under the pointer. */
+  flex: 0 0 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.filestate.unsaved {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* Messages over the top of the drawing: the reminder to save and problems with components.js. */
+.notices {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 90%;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-weight: normal;
+}
+
+.notice.bad {
+  border-color: var(--bad);
+}
+
+/* The line for components.js in the custom instrument dialog. */
+.entryline {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.panel {
+  background: var(--panel);
+  overflow: auto;
+  padding: 12px;
+}
+
+.palette {
+  grid-area: lib;
+  border-right: 1px solid var(--line);
+}
+
+.inspector {
+  grid-area: insp;
+  border-left: 1px solid var(--line);
+}
+
+h3 {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 16px 0 6px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 2px 0;
+  padding: 5px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Category heading of the component list: looks like a section heading, opens and closes like a group. */
+.group.category {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Export and import of the user's own components, under the component list. */
+.mineio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+.mineio span {
+  flex-basis: 100%;
+}
+
+/* The choice where a custom instrument is kept stands apart from its settings. */
+.check.keep {
+  margin-top: 14px;
+}
+
+.check.keep + .hint {
+  margin-top: 4px;
+}
+
+/* Manufacturer groups sit one level inside the Instruments category. */
+.make {
+  padding-left: 10px;
+}
+
+.group:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.group small {
+  margin-left: auto;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  cursor: grab;
+  user-select: none;
+}
+
+/* Keeps what follows the name at the right edge. */
+.item > span:first-child {
+  margin-right: auto;
+}
+
+.item:hover {
+  background: var(--bg);
+}
+
+.item small {
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 100px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.field .unit {
+  color: var(--muted);
+}
+
+/* A field whose unit is chosen from a list needs a wider unit column. */
+.field.withunit {
+  grid-template-columns: 100px 1fr 76px;
+}
+
+.unitpick {
+  padding: 4px 2px;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.kv b {
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.buttons.end {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.material {
+  display: grid;
+  grid-template-columns: 30px 1fr 20px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.gasrow {
+  display: grid;
+  grid-template-columns: 1fr 70px 62px 20px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.material input[type='color'] {
+  padding: 0;
+  height: 26px;
+}
+
+.warning {
+  color: var(--bad);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.canvaswrap {
+  grid-area: canvas;
+  position: relative;
+  overflow: hidden;
+  background: #fbfcfd;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.emptyhint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.emptyhint button {
+  pointer-events: auto;
+}
+
+.tablepanel {
+  grid-area: table;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.resizer {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 10px;
+  cursor: ns-resize;
+  z-index: 2;
+}
+
+.tablebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.tablebar b {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tablebar .count {
+  color: var(--muted);
+}
+
+.tablewrap {
+  overflow: auto;
+  flex: 1;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 3px 12px;
+  border-bottom: 1px solid #eceef1;
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  padding: 6px 12px;
+  z-index: 1;
+}
+
+td.n,
+th.n {
+  text-align: right;
+}
+
+td.n input {
+  width: 80px;
+  text-align: right;
+}
+
+td select {
+  width: auto;
+}
+
+td input,
+td select {
+  border-color: transparent;
+  background: transparent;
+}
+
+td input:hover,
+td select:hover {
+  border-color: var(--line);
+}
+
+tr.sel td {
+  background: var(--accent-soft);
+}
+
+td.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 22px;
+  height: 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+
+.dialog {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 18px;
+  width: 360px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.check input {
+  width: auto;
+}
+
+/* Color of the edge or background of a text box, behind its checkbox. */
+.check .swatchpick {
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  margin-left: auto;
+}
+
+.field input[type='range'] {
+  padding: 0;
+}
+
+/* Shown in place of the app when drawing it failed. */
+.crash {
+  max-width: 520px;
+  margin: 80px auto;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.crash pre {
+  white-space: pre-wrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Typed name of a gas that is not in the list, under its row. */
+.gasname {
+  margin-bottom: 6px;
+}
+
+/* A toolbar button whose mode or menu is on. */
+button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The "Display options" menu hangs under its button, over the drawing. */
+.popwrap {
+  position: relative;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 260px;
+  padding: 4px 12px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  white-space: normal;
+}
+
+/* The round "i" opens the about dialog. It stays in the top right corner, also when the toolbar wraps to a second row. */
+.toolbar {
+  position: relative;
+  padding-right: 84px;
+}
+
+/* The guide button sits left of the About button. */
+button.infobutton.help {
+  right: 44px;
+  font-family: inherit;
+  font-style: normal;
+}
+
+button.infobutton {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Contact, license and credits: wider than the other dialogs, and it scrolls when the window is low. */
+.dialog.about {
+  /* Wide enough for the 80-character lines of the license texts. */
+  width: 620px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  white-space: normal;
+}
+
+.dialog.about h3 {
+  margin: 14px 0 4px;
+}
+
+.dialog.about p {
+  margin: 0 0 6px;
+}
+
+.dialog.about a {
+  color: var(--accent);
+}
+
+.dialog.about summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.dialog.about pre {
+  max-height: 220px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+/* Guided tour: the app is dimmed except the highlighted area, and a card beside it explains it. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.tour-shade {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tour-card {
+  position: fixed;
+  width: 310px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+}
+
+.tour-topic {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.tour-text {
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.tour-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0 4px;
+  background: #fbfcfd;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.tour-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tour-nav button.link {
+  margin: 0 auto 0 0;
+  padding: 4px 0;
+}
+
+.tour-count {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.tour-keys {
+  border-collapse: collapse;
+}
+
+.tour-keys td {
+  padding: 3px 8px 3px 0;
+  vertical-align: top;
+}
+
+.tour-keys td:first-child {
+  white-space: nowrap;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg);
+  font: 11px ui-monospace, monospace;
+  text-align: center;
+}
+
+/* The three frames of a gesture sketch follow each other in a loop. */
+.tour-art .f1 {
+  animation: tour-f1 6s infinite;
+}
+
+.tour-art .f2 {
+  animation: tour-f2 6s infinite;
+}
+
+.tour-art .f3 {
+  animation: tour-f3 6s infinite;
+}
+
+@keyframes tour-f1 {
+  0%, 30% { opacity: 1; }
+  33%, 97% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes tour-f2 {
+  0%, 30% { opacity: 0; }
+  33%, 63% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+
+@keyframes tour-f3 {
+  0%, 63% { opacity: 0; }
+  66%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Without motion the sketch shows its result. */
+@media (prefers-reduced-motion: reduce) {
+  .tour-art .f1,
+  .tour-art .f2 {
+    animation: none;
+    opacity: 0;
+  }
+
+  .tour-art .f3 {
+    animation: none;
+  }
+}
+
+/* A small "i" beside a calculated value: opens the notes on how it is calculated. */
+button.explain {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin-left: 5px;
+  border-radius: 50%;
+  border-color: var(--line);
+  color: var(--muted);
+  font: italic 700 10px/1 Georgia, 'Times New Roman', serif;
+  vertical-align: 1px;
+}
+
+button.explain:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.calchead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.calchead button.link {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* How the results are calculated: the README's notes in a window. */
+.dialog.methods {
+  width: 860px;
+  max-width: calc(100vw - 32px);
+  height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 0;
+  white-space: normal;
+}
+
+.methods-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.methods-head button.mini {
+  font-size: 20px;
+}
+
+.methods-contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 8px 18px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.methods-contents button.link {
+  margin: 0;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.methods-contents button.link.major {
+  font-weight: 700;
+}
+
+.methods-body {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 18px 24px;
+  line-height: 1.5;
+}
+
+.methods-body h2 {
+  font-size: 16px;
+  margin: 26px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.methods-body h3 {
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+  margin: 22px 0 6px;
+  color: var(--text);
+}
+
+.methods-body p,
+.methods-body ul {
+  margin: 0 0 8px;
+}
+
+.methods-body ul {
+  padding-left: 20px;
+}
+
+.methods-body a {
+  color: var(--accent);
+}
+
+.methods-body code,
+.methods-body pre {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+}
+
+.methods-body code {
+  background: var(--bg);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+.methods-body pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 0 0 10px;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+
+.methods-body table {
+  border-collapse: collapse;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.methods-body th,
+.methods-body td {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+  /* The tubing table keeps its cells on one line; these wrap. */
+  white-space: normal;
+}
+
+.methods-body th {
+  position: static;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* The part the user asked for is marked for a moment when the window opens. */
+.methods-body .flash {
+  animation: methods-flash 1.8s ease-out;
+  border-radius: 4px;
+}
+
+@keyframes methods-flash {
+  0%, 30% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
