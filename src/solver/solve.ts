@@ -449,6 +449,28 @@ function solveWith(project: Joined, types: Map<string, ComponentType>, excessFlo
     for (const t of tubes) gas[t.id][i] = r[t.id];
   });
 
+  // A splitter that joins lines and divides them again does not mix the air before it splits:
+  // the lines behind it get unequal shares of each. A pass-through text box can be a chamber that mixes, so it is left out.
+  for (const n of buildNodes(project, types, flows)) {
+    if ((n.type.behavior !== 'junction' && n.type.behavior !== 'flowSplitter') || n.type.id === BOX_THROUGH_TYPE.id) continue;
+    const qIn = n.ins.reduce((s, t) => s + t.q, 0);
+    const qOut = n.outs.reduce((s, t) => s + t.q, 0);
+    const ambient = qOut - qIn > FLOW_EPS;
+    const streams = n.ins.length + (ambient ? 1 : 0);
+    if (streams < 2 || n.outs.length < 2) continue;
+    // Branches of one sample that join again carry the same air: there is nothing to mix.
+    const first = n.ins[0];
+    const alike =
+      !ambient &&
+      conc[first.id] !== null &&
+      n.ins.every((t) => same(conc[t.id], conc[first.id]) && gas[t.id].every((v, i) => same(v, gas[first.id][i])));
+    if (alike) continue;
+    warnings.push({
+      message: `${n.comp.label} joins ${streams} lines and divides into ${n.outs.length}: the air is not mixed where it splits, so the lines behind it get unequal dilution. The values shown assume perfect mixing. Join the lines first, mix them (static mixer or a mixing length), then split.`,
+      componentId: n.comp.id,
+    });
+  }
+
   const reynoldsOf: Record<string, number | null> = {};
   const ownTime: Record<string, number | null> = {};
   const pressureDrop: Record<string, number | null> = {};

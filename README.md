@@ -189,6 +189,8 @@ The dilution ratio of an ejector is calibrated from concentrations, so with the 
 
 An unconnected side of a valve or filter, and an unconnected inlet of a flow splitter, are open to ambient air. An outlet of a flow splitter without a tube is plugged. A flow splitter outlet whose flow nothing else fixes takes the same flow as the first outlet.
 
+A splitter or flow splitter that joins two or more lines and divides them into two or more gets a warning: the air is not mixed where it splits, so the lines behind it get unequal dilution. The values shown assume perfect mixing. Join the lines first, mix them with a static mixer or a mixing length, then split. Two branches of the same sample that meet again give no warning. A pass-through text box gives no warning either, because it can stand for a chamber that mixes.
+
 ### Velocity, volume and residence time
 
 ```

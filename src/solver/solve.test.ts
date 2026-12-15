@@ -347,6 +347,8 @@ describe('flow solver', () => {
     const s = solve(b.project());
     expect(s.flows.t1).toBeCloseTo(1);
     expect(formatDilution(s.instrumentConc.i)).toBe('2');
+    // Two lines joined into one: the tube behind mixes them, so no warning.
+    expect(s.warnings).toEqual([]);
   });
 
   it('3-way valve routes flow to the selected leg only', () => {
@@ -422,6 +424,90 @@ describe('flow splitter', () => {
     expect(s.flows.t3).toBeCloseTo(1);
     expect(s.flows.t0).toBeCloseTo(4);
     expect(s.warnings).toEqual([]);
+  });
+});
+
+describe('splitter that joins and divides lines', () => {
+  const unmixed = (s: ReturnType<typeof solve>, id: string) => s.warnings.filter((w) => w.componentId === id && w.message.includes('not mixed'));
+
+  it('warns when sample and dilution air enter a splitter that feeds two instruments', () => {
+    const b = builder();
+    b.add('in', 'inlet', { number: 1000 });
+    b.add('air', 'clean');
+    b.add('m', 'mfc', { flow: 1 });
+    b.add('sp', 'splitter');
+    b.add('a', 'cpc', { flow: 1 });
+    b.add('c', 'cpc', { flow: 1 });
+    b.tube('t1', 'in.out', 'sp.l');
+    b.tube('t2', 'air.out', 'm.in');
+    b.tube('t3', 'm.out', 'sp.t');
+    b.tube('t4', 'sp.r', 'a.in');
+    b.tube('t5', 'sp.b', 'c.in');
+    const s = solve(b.project());
+    expect(unmixed(s, 'sp')).toHaveLength(1);
+    expect(unmixed(s, 'sp')[0].message).toContain('joins 2 lines and divides into 2');
+    // The values are still given, as if the air were mixed.
+    expect(formatDilution(s.instrumentConc.a)).toBe('2');
+    expect(s.instrumentNumber.c).toBeCloseTo(500);
+  });
+
+  it('warns when dilution air enters an outlet of a flow splitter', () => {
+    const b = builder();
+    b.add('in', 'inlet');
+    b.add('air', 'clean');
+    b.add('m', 'mfc', { flow: 0.5 });
+    b.add('fs', 'flowsplit4');
+    b.add('a', 'cpc', { flow: 1 });
+    b.add('c', 'cpc', { flow: 1 });
+    b.tube('t0', 'in.out', 'fs.in');
+    b.tube('t1', 'air.out', 'm.in');
+    b.tube('t2', 'm.out', 'fs.out1');
+    b.tube('t3', 'fs.out2', 'a.in');
+    b.tube('t4', 'fs.out3', 'c.in');
+    const s = solve(b.project());
+    expect(s.flows.t0).toBeCloseTo(1.5);
+    expect(unmixed(s, 'fs')).toHaveLength(1);
+  });
+
+  it('does not warn when two branches of one sample join and divide again', () => {
+    const b = builder();
+    b.add('in', 'inlet');
+    b.add('s1', 'splitter');
+    b.add('s2', 'splitter');
+    b.add('a', 'cpc', { flow: 1 });
+    b.add('c', 'cpc', { flow: 1 });
+    b.tube('t1', 'in.out', 's1.l');
+    b.tube('t2', 's1.r', 's2.l');
+    b.tube('t3', 's1.b', 's2.t');
+    b.tube('t4', 's2.r', 'a.in');
+    b.tube('t5', 's2.b', 'c.in');
+    const p = b.project();
+    // Fix the share of each branch so the flows are known.
+    p.components.push({ id: 'fm', typeId: 'mfc', x: 0, y: 0, rotation: 0, label: 'fm', params: { flow: 0.5 } });
+    p.tubes[2] = { ...p.tubes[2], to: { component: 'fm', port: 'in' } };
+    p.tubes.push({ id: 't6', name: 't6', from: { component: 'fm', port: 'out' }, to: { component: 's2', port: 't' }, materialId: 'ss', diameter: 4, length: null, waypoints: [] });
+    const s = solve(p);
+    expect(s.flows.t2).toBeCloseTo(1.5);
+    expect(unmixed(s, 's2')).toEqual([]);
+  });
+
+  it('does not warn at a pass-through text box, which can be a chamber that mixes', () => {
+    const b = builder();
+    b.add('in', 'inlet');
+    b.add('air', 'clean');
+    b.add('m', 'mfc', { flow: 1 });
+    b.add('a', 'cpc', { flow: 1 });
+    b.add('c', 'cpc', { flow: 1 });
+    b.tube('t1', 'in.out', 'box.l2');
+    b.tube('t2', 'air.out', 'm.in');
+    b.tube('t3', 'm.out', 'box.t2');
+    b.tube('t4', 'box.r2', 'a.in');
+    b.tube('t5', 'box.b2', 'c.in');
+    const project = b.project();
+    project.notes = [{ id: 'box', x: 0, y: 0, text: 'Mixing chamber', size: 12, box: { w: 100, h: 60, ports: true, role: 'through' } }];
+    const s = solve(project);
+    expect(s.warnings).toEqual([]);
+    expect(formatDilution(s.instrumentConc.a)).toBe('2');
   });
 });
 
