@@ -83,6 +83,25 @@ button.link.inline {
   margin: 0;
 }
 
+/* S, M, L: one button pressed. */
+.sizes {
+  display: flex;
+  gap: 4px;
+}
+
+.sizes button {
+  min-width: 34px;
+  padding: 3px 8px;
+}
+
+.sizes button.on,
+.sizes button.on:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+
 button.mini {
   border: none;
   background: none;

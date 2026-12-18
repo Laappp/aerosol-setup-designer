@@ -1,7 +1,7 @@
 import type { ComponentInstance, ComponentType } from '../model/types';
 import { boxSize, portGeom, size } from '../model/geometry';
 import { overWhite } from '../model/colors';
-import { ICON_IN, ICON_ROOM, iconOf, iconSize } from '../library/icons';
+import { ICON_HEIGHTS, ICON_IN, ICON_ROOM, iconBox, iconOf, iconSizeOf } from '../library/icons';
 import { formatIn, fromBase, unitLabel, type Quantity } from '../model/units';
 import { GAS_PREFIX, ejector, formatConc, formatDilution, formatNumber, type Solution } from '../solver/solve';
 import { ACCENT, FONT, type Theme } from './theme';
@@ -265,7 +265,7 @@ export function ComponentSymbol({
 
   // The icon sits on the middle of the top edge, half outside; the text moves down to clear it.
   const icon = shows('icons') ? iconOf(comp, type) : undefined;
-  const iconDim = icon ? iconSize(icon, size(comp, type).w) : { w: 0, h: 0 };
+  const iconDim = icon ? iconBox(icon, size(comp, type).w, ICON_HEIGHTS[iconSizeOf(comp)]) : { w: 0, h: 0 };
 
   const lineHeight = 13;
   const firstY = isBox ? -((lines.length - 1) * lineHeight) / 2 + 4 + (icon ? ICON_ROOM / 2 : 0) : h / 2 + 14;

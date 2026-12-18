@@ -79,6 +79,8 @@ export interface ComponentInstance {
   h?: number;
   /** Icon of a box, by its name in icons.js: '' = none; unset = the icon of its type. */
   icon?: string;
+  /** Size of the icon: small or medium; unset = large. */
+  iconSize?: 'S' | 'M';
   /** Background color of a box, as #rrggbb, for example to show who brings it; unset = white. Only box shapes use it. */
   fill?: string;
   /** Opacity of the background over white, 0..1; unset = 1. */

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { endOn, type ComponentInstance, type ComponentType, type Material, type Note, type NoteBox, type Tube, type TubeEnd } from '../model/types';
 import { BOX_MIN, endLabel } from '../model/notes';
 import { overWhite, swatchesInUse } from '../model/colors';
-import { ICONS, withIconRoom } from '../library/icons';
+import { ICONS, ICON_HEIGHTS, iconOf, iconSizeOf, withIconRoom, type IconSize } from '../library/icons';
 import { COMP_MIN, COMP_STEP, boxSize, snap, snapSize } from '../model/geometry';
 import { UNITS, fromBase, toBase, unitOf, type Quantity } from '../model/units';
 import { DASH_PRESETS, DIAMETER_PRESETS, typeMap } from '../library/builtin';
@@ -12,6 +12,21 @@ import { allTypes, uid, useStore } from '../store';
 import { NumInput } from './NumInput';
 import { DISPLAY_OPTIONS } from './theme';
 import { METHOD, type MethodSection } from './methods';
+
+/** Small, medium or large icon; value null = several icons of different sizes, none marked. */
+function IconSizeButtons({ value, onChange }: { value: IconSize | null; onChange: (size: IconSize) => void }) {
+  return (
+    <Field label="Icon size">
+      <div className="sizes">
+        {(['S', 'M', 'L'] as const).map((s) => (
+          <button key={s} type="button" className={value === s ? 'on' : undefined} title={`${ICON_HEIGHTS[s]} px tall`} onClick={() => onChange(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+    </Field>
+  );
+}
 
 /** Value of the icon menu for "the icon of the component type". */
 const DEFAULT_ICON = '@default';
@@ -580,6 +595,7 @@ function ComponentInspector({ comp, type, sol }: { comp: ComponentInstance; type
               </select>
             </Field>
           )}
+          {iconOf(comp, type) && <IconSizeButtons value={iconSizeOf(comp)} onChange={(s) => st.patchComponent(comp.id, { iconSize: s === 'L' ? undefined : s })} />}
         </>
       )}
 
@@ -900,6 +916,11 @@ function MultiInspector({ count }: { count: number }) {
       key ? { key: `${key}:multi` } : {},
     );
   const total = boxes.size + textBoxes.size;
+  // Boxes among the selection that show an icon, and the size of their icons; null while it differs.
+  const withIcon = project.components.filter((c) => boxes.has(c.id) && iconOf(c, types.get(c.typeId)!));
+  const sizes = new Set(withIcon.map(iconSizeOf));
+  const setIconSize = (s: IconSize) =>
+    st.update((p) => ({ ...p, components: p.components.map((c) => (withIcon.some((w) => w.id === c.id) ? { ...c, iconSize: s === 'L' ? undefined : s } : c)) }));
   return (
     <>
       <div className="title">{count} items selected</div>
@@ -910,6 +931,7 @@ function MultiInspector({ count }: { count: number }) {
           <p className="hint">The background applies to the {total} selected {total === 1 ? 'box' : 'boxes'}: instruments, conditioners, other rectangles and text boxes.</p>
         </>
       )}
+      {withIcon.length > 0 && <IconSizeButtons value={sizes.size === 1 ? [...sizes][0] : null} onChange={setIconSize} />}
       <div className="buttons">
         <button onClick={() => st.copy()}>Copy (Ctrl+C)</button>
         <button onClick={() => st.paste()}>Paste (Ctrl+V)</button>

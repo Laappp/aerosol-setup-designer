@@ -8,9 +8,14 @@ export interface Icon {
   body: string;
 }
 
-/** Height of an icon on the drawing. It sits on the middle of the top edge of its box, its bottom ICON_IN inside the box. */
-export const ICON_H = 56;
+/** Height of an icon on the drawing, by its size (see ComponentInstance.iconSize). It sits on the middle of the top edge of its box, its bottom ICON_IN inside the box. */
+export const ICON_HEIGHTS = { S: 32, M: 44, L: 56 } as const;
+export type IconSize = keyof typeof ICON_HEIGHTS;
+export const ICON_H = ICON_HEIGHTS.L;
 export const ICON_IN = 18;
+
+/** The size a component's icon is drawn at; large unless the user chose another. */
+export const iconSizeOf = (c: Pick<ComponentInstance, 'iconSize'>): IconSize => (c.iconSize === 'S' || c.iconSize === 'M' ? c.iconSize : 'L');
 /** How much taller a box with an icon is, so its text clears the icon; 20 keeps the edges on the grid. */
 export const ICON_ROOM = 20;
 /** Space between an icon and a port moved out from under it. */
@@ -41,12 +46,12 @@ export function iconOf(c: Pick<ComponentInstance, 'icon'>, type: ComponentType, 
 }
 
 /**
- * Size of an icon on a box of width w: ICON_H tall, but narrower than the box by 10 px on each side,
+ * Drawn size of an icon on a box of width w: `height` tall, but narrower than the box by 10 px on each side,
  * so a wide icon is drawn smaller. Its bottom stays ICON_IN inside the box.
  */
-export function iconSize(icon: Icon, w: number): { w: number; h: number } {
+export function iconBox(icon: Icon, w: number, height: number = ICON_H): { w: number; h: number } {
   const [, , vw, vh] = icon.viewBox.split(' ').map(Number);
-  const h = Math.min(ICON_H, ((w - 20) * vh) / vw);
+  const h = Math.min(height, ((w - 20) * vh) / vw);
   return { w: (h * vw) / vh, h };
 }
 
@@ -60,6 +65,6 @@ export function withIconRoom<C extends ComponentInstance>(c: C, type: ComponentT
   if (!icon) return c;
   const placed = c.h === undefined ? { ...c, h: type.height + ICON_ROOM } : c;
   const { w } = boxSize(placed, type);
-  const clearTop = Math.min(Math.ceil((iconSize(icon, w).w / 2 + PORT_GAP) / GRID) * GRID, w / 2 - GRID);
+  const clearTop = Math.min(Math.ceil((iconBox(icon, w, ICON_HEIGHTS[iconSizeOf(c)]).w / 2 + PORT_GAP) / GRID) * GRID, w / 2 - GRID);
   return { ...placed, clearTop };
 }

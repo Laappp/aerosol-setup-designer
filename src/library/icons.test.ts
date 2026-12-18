@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICON_ROOM, iconOf, iconSize, readIcons, withIconRoom } from './icons';
+import { ICON_ROOM, iconBox, iconOf, readIcons, withIconRoom } from './icons';
 import { expandEntry, entryLine } from './catalog';
 import { unknownIcons } from './builtin';
 import { boxSize, portGeom } from '../model/geometry';
@@ -38,8 +38,9 @@ describe('icons', () => {
 
   it('draws an icon ICON_H tall, smaller when the box is too narrow for it', () => {
     const wide = { name: 'wide', viewBox: '0 0 400 100', body: '' };
-    expect(iconSize(icons.get('cpc')!, 140)).toEqual({ w: 56, h: 56 });
-    expect(iconSize(wide, 140)).toEqual({ w: 120, h: 30 });
+    expect(iconBox(icons.get('cpc')!, 140)).toEqual({ w: 56, h: 56 });
+    expect(iconBox(icons.get('cpc')!, 140, 32)).toEqual({ w: 32, h: 32 });
+    expect(iconBox(wide, 140)).toEqual({ w: 120, h: 30 });
   });
 
   it('moves a port on the top edge out from under the icon, to beside it', () => {
@@ -52,6 +53,8 @@ describe('icons', () => {
     expect(portGeom(placed, cpc, 'in')).toMatchObject({ x: -40, dy: -1 });
     // A port on another edge stays where it is.
     expect(portGeom(placed, cpc, 'exhaust')).toMatchObject({ x: 0, dy: 1 });
+    // A small icon (32 wide) needs less room: 16 + 10, on the grid.
+    expect(withIconRoom({ ...c, iconSize: 'S' }, cpc, true, icons).clearTop).toBe(30);
   });
 
   it('reports entries that name an icon icons.js does not have, only when icons.js is there', () => {
