@@ -6,11 +6,14 @@ import thirdPartyText from '../../public/THIRD_PARTY_LICENSES.txt?raw';
 
 /** Where questions, bug reports and ideas go. */
 const CONTACT = 'aerosolsetup@pm.me';
+/** Source code of the app, and of the instrument icons it shows. */
+const REPO = 'https://github.com/Laappp/aerosol-setup-designer';
+const ICON_REPO = 'https://github.com/tsipkens/aerosol-icon-project';
 
 /** The copyright line of the LICENSE file, for example "Copyright (c) 2026 Jussi Hoivala". */
 const COPYRIGHT = licenseText.split('\n').find((line) => line.startsWith('Copyright')) ?? '';
 
-/** About the app: contact address, its license and the licenses of the libraries inside it. */
+/** About the app: contact address, source code, its license and the licenses of the libraries and icons it uses. */
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   // While the dialog is open the keys belong to it: Escape closes it, and no key reaches the drawing behind,
   // where Delete would remove the selected components.
@@ -36,6 +39,19 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           Questions, bug reports and ideas for improvement are welcome at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         </p>
 
+        <h3>Source code</h3>
+        <p>
+          The app:{' '}
+          <a href={REPO} target="_blank" rel="noreferrer">
+            {REPO.replace('https://', '')}
+          </a>
+          <br />
+          The instrument icons:{' '}
+          <a href={ICON_REPO} target="_blank" rel="noreferrer">
+            {ICON_REPO.replace('https://', '')}
+          </a>
+        </p>
+
         <h3>License</h3>
         <p>
           {COPYRIGHT}. Released under the MIT license: you may use, copy, change and share the app, also commercially, as long as the copyright
@@ -47,7 +63,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         </details>
         <p>
           The instrument icons come from the{' '}
-          <a href="https://github.com/tsipkens/aerosol-icon-project" target="_blank" rel="noreferrer">
+          <a href={ICON_REPO} target="_blank" rel="noreferrer">
             Aerosol icon project
           </a>{' '}
           (doi:10.5281/zenodo.22691988) and are under the GNU General Public License version 3, in ICONS_LICENSE.txt beside the app. They are in a
