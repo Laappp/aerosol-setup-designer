@@ -1,5 +1,6 @@
 import type { ComponentInstance, ComponentType } from '../model/types';
-import { portGeom, size } from '../model/geometry';
+import { boxSize, portGeom, size } from '../model/geometry';
+import { overWhite } from '../model/colors';
 import { formatIn, fromBase, unitLabel, type Quantity } from '../model/units';
 import { GAS_PREFIX, ejector, formatConc, formatDilution, formatNumber, type Solution } from '../solver/solve';
 import { ACCENT, FONT, type Theme } from './theme';
@@ -8,15 +9,16 @@ const STROKE = '#000000';
 const SW = 1.4;
 
 /** Line art for one component type, drawn around the origin in its unrotated orientation. */
-function Shape({ comp, type, sol, alert }: { comp: ComponentInstance; type: ComponentType; sol: Solution; alert: boolean }) {
+function Shape({ comp, type, sol, alert, noFill }: { comp: ComponentInstance; type: ComponentType; sol: Solution; alert: boolean; noFill?: boolean }) {
   const common = { fill: '#ffffff', stroke: STROKE, strokeWidth: SW, strokeLinejoin: 'round' as const };
   switch (type.shape) {
     case 'box': {
       // Arrowheads just inside the box show which way air passes through.
       const through = type.behavior === 'mfc' || type.behavior === 'dma' || type.behavior === 'psm';
+      const { w, h } = boxSize(comp, type);
       return (
         <g>
-          <rect x={-type.width / 2} y={-type.height / 2} width={type.width} height={type.height} {...common} {...(alert ? { fill: '#fee2e2', stroke: '#dc2626' } : {})} />
+          <rect x={-w / 2} y={-h / 2} width={w} height={h} {...common} {...(comp.fill && !noFill ? { fill: overWhite(comp.fill, comp.opacity ?? 1) ?? comp.fill } : {})} {...(alert ? { fill: '#fee2e2', stroke: '#dc2626' } : {})} />
           {through &&
             ['in', 'out'].map((id) => {
               const g = portGeom(comp, type, id);
@@ -228,7 +230,7 @@ export function ComponentSymbol({
   /** Pointer press on the text under a symbol, which the user can drag. */
   onLabelDown?: (e: React.PointerEvent) => void;
 }) {
-  const { h } = size(type, comp.rotation);
+  const { h } = size(comp, type);
   const sub = subText(comp, type, sol, theme);
   const isBox = type.shape === 'box';
   const showName = type.shape !== 'dot';
@@ -264,7 +266,7 @@ export function ComponentSymbol({
   return (
     <g transform={`translate(${comp.x} ${comp.y})`}>
       <g transform={isBox ? undefined : `rotate(${comp.rotation})${comp.flip ? ' scale(1 -1)' : ''}`}>
-        <Shape comp={comp} type={type} sol={sol} alert={alert} />
+        <Shape comp={comp} type={type} sol={sol} alert={alert} noFill={hide?.has('boxColors')} />
       </g>
       <g transform={isBox ? undefined : `translate(${comp.labelOffset?.dx ?? 0} ${comp.labelOffset?.dy ?? 0})`} onPointerDown={isBox ? undefined : onLabelDown}>
       {lines.map((l, i) => (

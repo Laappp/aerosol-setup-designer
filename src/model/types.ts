@@ -72,6 +72,13 @@ export interface ComponentInstance {
   rotation: Rotation;
   /** Mirrored across the line through its inlet and outlet, so the ports on one side move to the other. */
   flip?: boolean;
+  /** Size of a box the user resized, unrotated; unset = the size of its type. Only box shapes use it. */
+  w?: number;
+  h?: number;
+  /** Background color of a box, as #rrggbb, for example to show who brings it; unset = white. Only box shapes use it. */
+  fill?: string;
+  /** Opacity of the background over white, 0..1; unset = 1. */
+  opacity?: number;
   label: string;
   params: Record<string, ParamValue>;
   /** How far the user dragged the text of a symbol from its place under the symbol. */
@@ -182,6 +189,12 @@ export interface Project {
   notes?: Note[];
   /** Where the user dragged the tubing legend: its top left corner. Unset = under the drawing. */
   legend?: { x: number; y: number };
+  /** Names in the color legend, by the color a background shows over white (#rrggbb); see colors.ts. */
+  colorNames?: Record<string, string>;
+  /** Heading of the color legend, for example "Provided by"; unset = none. */
+  colorTitle?: string;
+  /** Where the user dragged the color legend: its top left corner. Unset = beside the tubing legend. */
+  colorLegend?: { x: number; y: number };
   /** Kinds of information the user switched off on the drawing; see DISPLAY_OPTIONS. */
   hide?: string[];
   /** Units the user chose for settings of the whole setup: `lossSizes`. */

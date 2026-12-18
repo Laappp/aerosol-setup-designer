@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { endOn, type ComponentInstance, type ComponentType, type Material, type Note, type NoteBox, type Tube, type TubeEnd } from '../model/types';
 import { BOX_MIN, endLabel } from '../model/notes';
-import { snap } from '../model/geometry';
+import { overWhite, swatchesInUse } from '../model/colors';
+import { COMP_MIN, COMP_STEP, boxSize, snap, snapSize } from '../model/geometry';
 import { UNITS, fromBase, toBase, unitOf, type Quantity } from '../model/units';
 import { DASH_PRESETS, DIAMETER_PRESETS, typeMap } from '../library/builtin';
 import { flowRegime } from '../solver/losses';
@@ -18,6 +19,62 @@ function Field({ label, unit, children }: { label: string; unit?: string; childr
       {children}
       <span className="unit">{unit}</span>
     </label>
+  );
+}
+
+/** Background of a box: a color and its opacity; unset fill = none. */
+interface Bg {
+  fill?: string;
+  opacity?: number;
+}
+
+/**
+ * Background of a box, the same control for text boxes and for instruments and other boxes: a color, its opacity,
+ * and the backgrounds the drawing already uses, so boxes can share one (the color legend names them).
+ * value null = several boxes with different backgrounds. key groups the edits of one drag into one undo step.
+ */
+function Background({ value, onChange, undoKey }: { value: Bg | null; onChange: (bg: Bg, key?: string) => void; undoKey: string }) {
+  const project = useStore((s) => s.project);
+  const used = swatchesInUse(project);
+  const names = project.colorNames ?? {};
+  const fill = value?.fill;
+  const opacity = value?.opacity ?? 1;
+  const current = fill ? overWhite(fill, opacity) : null;
+  return (
+    <>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={!!fill}
+          ref={(el) => {
+            if (el) el.indeterminate = value === null;
+          }}
+          onChange={(e) => onChange(e.target.checked ? { fill: '#dbeafe', opacity: undefined } : { fill: undefined, opacity: undefined })}
+        />
+        Background
+        {fill && <input type="color" className="swatchpick" value={fill} onChange={(e) => onChange({ fill: e.target.value.toLowerCase(), opacity: value?.opacity }, `${undoKey}:f`)} />}
+      </label>
+      {fill && (
+        <Field label="Opacity" unit={`${Math.round(opacity * 100)} %`}>
+          <input type="range" min={0} max={1} step={0.05} value={opacity} onChange={(e) => onChange({ fill, opacity: Number(e.target.value) }, `${undoKey}:o`)} />
+        </Field>
+      )}
+      {used.length > 0 && (
+        <div className="colorrow">
+          <span>In use</span>
+          {used.map((sw) => (
+            <button
+              key={sw.key}
+              type="button"
+              className={`colorchip${current === sw.key ? ' on' : ''}`}
+              style={{ background: sw.key }}
+              title={names[sw.key]?.trim() || sw.key}
+              onClick={() => onChange({ fill: sw.fill, opacity: sw.opacity === 1 ? undefined : sw.opacity })}
+            />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -495,11 +552,24 @@ function ComponentInspector({ comp, type, sol }: { comp: ComponentInstance; type
         Utility part: hidden with the utility lines
       </label>
 
+      {type.shape === 'box' && (
+        <>
+          <Field label="Width" unit="px">
+            <NumInput value={boxSize(comp, type).w} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { w: snapSize(v) }, `cw:${comp.id}`)} />
+          </Field>
+          <Field label="Height" unit="px">
+            <NumInput value={boxSize(comp, type).h} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { h: snapSize(v) }, `ch:${comp.id}`)} />
+          </Field>
+          <Background value={comp} undoKey={`bg:${comp.id}`} onChange={(bg, key) => st.patchComponent(comp.id, bg, key)} />
+        </>
+      )}
+
       <div className="buttons">
         <button onClick={() => st.rotateSelected()}>Rotate (R)</button>
         <button title="Moves the ports on one side to the other side" onClick={() => st.flipSelected()}>Mirror (M)</button>
         <button onClick={() => st.deleteSelected()}>Delete</button>
         {comp.labelOffset && <button onClick={() => st.patchComponent(comp.id, { labelOffset: undefined })}>Reset text position</button>}
+        {type.shape === 'box' && (comp.w !== undefined || comp.h !== undefined) && <button onClick={() => st.patchComponent(comp.id, { w: undefined, h: undefined })}>Reset size</button>}
       </div>
 
       {type.behavior === 'instrument' && (
@@ -724,16 +794,7 @@ function NoteInspector({ note, sol }: { note: Note; sol: Solution }) {
             Edge
             {box.stroke && <input type="color" className="swatchpick" value={box.stroke} onChange={(e) => patchBox({ stroke: e.target.value }, `ns:${note.id}`)} />}
           </label>
-          <label className="check">
-            <input type="checkbox" checked={!!box.fill} onChange={(e) => patchBox({ fill: e.target.checked ? '#dbeafe' : undefined })} />
-            Background
-            {box.fill && <input type="color" className="swatchpick" value={box.fill} onChange={(e) => patchBox({ fill: e.target.value }, `nf:${note.id}`)} />}
-          </label>
-          {box.fill && (
-            <Field label="Opacity" unit={`${Math.round((box.opacity ?? 1) * 100)} %`}>
-              <input type="range" min={0} max={1} step={0.05} value={box.opacity ?? 1} onChange={(e) => patchBox({ opacity: Number(e.target.value) }, `no:${note.id}`)} />
-            </Field>
-          )}
+          <Background value={box} undoKey={`bg:${note.id}`} onChange={(bg, key) => patchBox(bg, key)} />
           <label className="check">
             <input type="checkbox" checked={box.ports === true} onChange={(e) => patchBox({ ports: e.target.checked || undefined })} />
             Connection points for tubes
@@ -798,10 +859,38 @@ function NoteInspector({ note, sol }: { note: Note; sol: Solution }) {
 
 function MultiInspector({ count }: { count: number }) {
   const st = useStore.getState();
+  const project = useStore((s) => s.project);
+  const multi = useStore((s) => s.multi);
+  const types = typeMap(project);
+  // Boxes among the selection: instruments, conditioners and other rectangles, and text boxes.
+  const boxes = new Set(project.components.filter((c) => multi.includes(c.id) && types.get(c.typeId)?.shape === 'box').map((c) => c.id));
+  const textBoxes = new Set((project.notes ?? []).filter((n) => multi.includes(n.id) && n.box).map((n) => n.id));
+  const looks: Bg[] = [
+    ...project.components.filter((c) => boxes.has(c.id)).map((c) => ({ fill: c.fill, opacity: c.opacity })),
+    ...(project.notes ?? []).filter((n) => textBoxes.has(n.id)).map((n) => ({ fill: n.box?.fill, opacity: n.box?.opacity })),
+  ];
+  // One background for all; null while they differ.
+  const same = looks.every((b) => b.fill === looks[0]?.fill && (b.opacity ?? 1) === (looks[0]?.opacity ?? 1));
+  const setBg = (bg: Bg, key?: string) =>
+    st.update(
+      (p) => ({
+        ...p,
+        components: p.components.map((c) => (boxes.has(c.id) ? { ...c, ...bg } : c)),
+        ...(p.notes ? { notes: p.notes.map((n) => (textBoxes.has(n.id) && n.box ? { ...n, box: { ...n.box, ...bg } } : n)) } : {}),
+      }),
+      key ? { key: `${key}:multi` } : {},
+    );
+  const total = boxes.size + textBoxes.size;
   return (
     <>
       <div className="title">{count} items selected</div>
       <div className="sub">Drag one of them to move them all.</div>
+      {total > 0 && (
+        <>
+          <Background value={same ? looks[0] : null} undoKey="bg" onChange={setBg} />
+          <p className="hint">The background applies to the {total} selected {total === 1 ? 'box' : 'boxes'}: instruments, conditioners, other rectangles and text boxes.</p>
+        </>
+      )}
       <div className="buttons">
         <button onClick={() => st.copy()}>Copy (Ctrl+C)</button>
         <button onClick={() => st.paste()}>Paste (Ctrl+V)</button>
@@ -822,8 +911,8 @@ export function DisplayOptions() {
         <label key={o.key} className="check">
           <input
             type="checkbox"
-            checked={!project.hide?.includes(o.key)}
-            onChange={(e) => st.update((p) => ({ ...p, hide: e.target.checked ? (p.hide ?? []).filter((k) => k !== o.key) : [...(p.hide ?? []), o.key] }))}
+            checked={!project.hide?.includes(o.key) !== !!o.invert}
+            onChange={(e) => st.update((p) => ({ ...p, hide: e.target.checked !== !!o.invert ? (p.hide ?? []).filter((k) => k !== o.key) : [...(p.hide ?? []), o.key] }))}
           />
           {o.label}
         </label>
@@ -832,6 +921,52 @@ export function DisplayOptions() {
         <button className="link" onClick={() => st.update((p) => ({ ...p, legend: undefined }))}>
           Put the tubing legend back under the drawing
         </button>
+      )}
+      {project.colorLegend && (
+        <button className="link" onClick={() => st.update((p) => ({ ...p, colorLegend: undefined }))}>
+          Put the color legend back beside the tubing legend
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Names for the backgrounds in use; a named background shows in the color legend on the drawing. */
+function ColorLegendEditor() {
+  const project = useStore((s) => s.project);
+  const st = useStore.getState();
+  const swatches = swatchesInUse(project);
+  const names = project.colorNames ?? {};
+  const setName = (key: string, name: string) =>
+    st.update(
+      (p) => {
+        const { [key]: _old, ...rest } = p.colorNames ?? {};
+        return { ...p, colorNames: name ? { ...rest, [key]: name } : rest };
+      },
+      { key: `cn:${key}` },
+    );
+  return (
+    <>
+      <h3>Color legend</h3>
+      {swatches.length === 0 ? (
+        <p className="hint">Give boxes or text boxes a background, for example one color per institute. Each color then gets a name here for the legend on the drawing.</p>
+      ) : (
+        <>
+          <Field label="Title">
+            <input
+              value={project.colorTitle ?? ''}
+              placeholder="None, or for example Provided by"
+              onChange={(e) => st.update((p) => ({ ...p, colorTitle: e.target.value || undefined }), { key: 'ctitle' })}
+            />
+          </Field>
+          {swatches.map((sw) => (
+            <div key={sw.key} className="material">
+              <span className="colorchip" style={{ background: sw.key }} />
+              <input value={names[sw.key] ?? ''} placeholder="Name for the legend" onChange={(e) => setName(sw.key, e.target.value)} />
+            </div>
+          ))}
+          <p className="hint">Colors with a name show in the legend on the drawing.</p>
+        </>
       )}
     </>
   );
@@ -877,6 +1012,7 @@ function MaterialsEditor({ sizes }: { sizes: number[] }) {
       >
         + Add material
       </button>
+      <ColorLegendEditor />
       <h3>Particle losses</h3>
       <label className="field withunit">
         <span>Sizes</span>

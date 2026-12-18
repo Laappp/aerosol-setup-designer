@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type RefObject } from 'react';
 import { endOn, isLoose, type ComponentInstance, type ComponentType, type Note, type PortRef, type Project, type Tube } from '../model/types';
 import { BOX_MIN, BOX_PORTS, boxPortGeom } from '../model/notes';
-import { activePorts, bestWaypointIndex, longestSegment, moveSegment, nearestOnPath, pathD, pointAt, portGeom, route, size, snap, tubeEnds, type PortGeom, type Pt } from '../model/geometry';
+import { activePorts, bestWaypointIndex, boxSize, snapSize, longestSegment, moveSegment, nearestOnPath, pathD, pointAt, portGeom, route, size, snap, tubeEnds, type PortGeom, type Pt } from '../model/geometry';
 import { typeMap } from '../library/builtin';
+import { colorLegend } from '../model/colors';
 import { formatIn } from '../model/units';
 import { formatNumber, type Solution } from '../solver/solve';
 import { useStore } from '../store';
@@ -18,8 +19,12 @@ type Drag =
   | { kind: 'note'; id: string; gx: number; gy: number; box: boolean; moved: boolean }
   /** Dragging the corner of a text box to resize it. */
   | { kind: 'nresize'; id: string; moved: boolean }
+  /** Dragging the corner of a box component to resize it; left, top is its top left corner, which stays. */
+  | { kind: 'cresize'; id: string; left: number; top: number; moved: boolean }
   /** Dragging the tubing legend; gx, gy is the grab point relative to its corner. */
   | { kind: 'legend'; gx: number; gy: number; moved: boolean }
+  /** Dragging the color legend; gx, gy is the grab point relative to its corner. */
+  | { kind: 'clegend'; gx: number; gy: number; moved: boolean }
   | { kind: 'wp'; tubeId: string; index: number; moved: boolean }
   /** Dragging one section of a tube sideways; a, b and pts are the route when the drag began. */
   | { kind: 'seg'; tubeId: string; a: PortGeom; b: PortGeom; pts: Pt[]; seg: number; pos: number; moved: boolean }
@@ -70,7 +75,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
     for (const c of st.project.components) {
       const type = tm.get(c.typeId);
       if (!type) continue;
-      const s = size(type, c.rotation);
+      const s = size(c, type);
       x0 = Math.min(x0, c.x - s.w / 2);
       x1 = Math.max(x1, c.x + s.w / 2);
       y0 = Math.min(y0, c.y - s.h / 2);
@@ -84,6 +89,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
       y1 = Math.max(y1, n.y + n.box.h);
     }
     if (st.project.tubes.length) y1 += 70 + 16 * st.project.materials.length; // room for the legend
+    else if (colorLegend(st.project).length) y1 += 70 + 16 * colorLegend(st.project).length; // room for the color legend
     const r = svg.getBoundingClientRect();
     const margin = 50;
     const k = Math.min(1.5, (r.width - 2 * margin) / (x1 - x0), (r.height - 2 * margin) / (y1 - y0));
@@ -220,6 +226,22 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
         d.moved = true;
       }
       st.update((pr) => ({ ...pr, notes: (pr.notes ?? []).map((q) => (q.id === d.id && q.box ? { ...q, box: { ...q.box, w, h } } : q)) }), { record: false });
+    } else if (d.kind === 'cresize') {
+      const p = world(e);
+      const c = st.project.components.find((q) => q.id === d.id);
+      const type = c && types.get(c.typeId);
+      if (!c || !type) return;
+      const w = snapSize(p.x - d.left);
+      const h = snapSize(p.y - d.top);
+      const now = boxSize(c, type);
+      if (w === now.w && h === now.h) return;
+      if (!d.moved) {
+        st.checkpoint();
+        d.moved = true;
+      }
+      const x = d.left + w / 2;
+      const y = d.top + h / 2;
+      st.update((pr) => ({ ...pr, components: pr.components.map((q) => (q.id === d.id ? { ...q, x, y, w, h } : q)) }), { record: false });
     } else if (d.kind === 'legend') {
       const p = world(e);
       const legend = { x: Math.round(p.x - d.gx), y: Math.round(p.y - d.gy) };
@@ -228,6 +250,14 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
         d.moved = true;
       }
       st.update((pr) => ({ ...pr, legend }), { record: false });
+    } else if (d.kind === 'clegend') {
+      const p = world(e);
+      const colorLegend = { x: Math.round(p.x - d.gx), y: Math.round(p.y - d.gy) };
+      if (!d.moved) {
+        st.checkpoint();
+        d.moved = true;
+      }
+      st.update((pr) => ({ ...pr, colorLegend }), { record: false });
     } else if (d.kind === 'wp') {
       const p = world(e);
       const pt = { x: snap(p.x), y: snap(p.y) };
@@ -394,7 +424,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
     for (const c of project.components) {
       const type = types.get(c.typeId);
       if (!type) continue;
-      const s = size(type, c.rotation);
+      const s = size(c, type);
       legendX = Math.min(legendX, c.x - s.w / 2);
       legendY = Math.max(legendY, c.y + s.h / 2);
     }
@@ -404,6 +434,14 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
     legendX = project.legend.x;
     legendY = project.legend.y;
   }
+  // The color legend goes beside the tubing legend until the user drags it.
+  // Without the background colors the legend has nothing to explain.
+  const colorRows = hide.has('colorLegend') || hide.has('boxColors') ? [] : colorLegend(project);
+  const colorTitle = project.colorTitle?.trim();
+  const tubingShown = usedMaterials.length > 0 && !hide.has('legend');
+  const colorX = project.colorLegend?.x ?? legendX + (tubingShown ? 220 : 0);
+  const colorY = project.colorLegend?.y ?? legendY;
+  const colorTop = colorTitle ? 16 : 0;
 
   /** The circle on a free port, from which a tube is drawn. */
   const handle = (ref: PortRef, g: PortGeom, aux?: string) => (
@@ -462,7 +500,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
       >
         {b && (
           <>
-            <rect x={n.x} y={n.y} width={b.w} height={b.h} fill={b.fill ?? 'none'} fillOpacity={b.opacity ?? 1} stroke={b.stroke ?? 'none'} strokeWidth={1.4} />
+            <rect x={n.x} y={n.y} width={b.w} height={b.h} fill={hide.has('boxColors') ? 'none' : (b.fill ?? 'none')} fillOpacity={b.opacity ?? 1} stroke={b.stroke ?? 'none'} strokeWidth={1.4} />
             {/* A box without a background is grabbed by its edge, so the drawing inside it stays in reach. */}
             <rect data-editor x={n.x} y={n.y} width={b.w} height={b.h} fill="none" stroke="transparent" strokeWidth={10} pointerEvents="stroke" />
           </>
@@ -663,7 +701,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
         {project.components.map((c) => {
           const type = types.get(c.typeId);
           if (!type || !compShown(c)) return null;
-          const s = size(type, c.rotation);
+          const s = size(c, type);
           const selected = multi.includes(c.id);
           const warned = sol.warnings.some((w) => w.componentId === c.id);
           return (
@@ -750,6 +788,27 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
                   strokeDasharray="5 3"
                   pointerEvents="none"
                 />
+              )}
+              {type.shape === 'box' && selection?.kind === 'component' && selection.id === c.id && multi.length <= 1 && (
+                <rect
+                  data-editor
+                  x={c.x + s.w / 2 - 5}
+                  y={c.y + s.h / 2 - 5}
+                  width={10}
+                  height={10}
+                  fill="#ffffff"
+                  stroke={ACCENT}
+                  strokeWidth={1.5}
+                  style={{ cursor: 'nwse-resize' }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    e.stopPropagation();
+                    capture(e);
+                    drag.current = { kind: 'cresize', id: c.id, left: c.x - s.w / 2, top: c.y - s.h / 2, moved: false };
+                  }}
+                >
+                  <title>Drag to resize</title>
+                </rect>
               )}
             </g>
           );
@@ -855,6 +914,39 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
             <text x={0} y={16 + usedMaterials.length * 16 + 4} fill="#555555">
               Line width scales with inner diameter
             </text>
+          </g>
+        )}
+
+        {colorRows.length > 0 && (
+          <g
+            fontFamily={FONT}
+            fontSize={10}
+            fill="#000000"
+            transform={`translate(${colorX} ${colorY})`}
+            style={{ cursor: 'move', userSelect: 'none' }}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              e.stopPropagation();
+              capture(e);
+              const p = world(e);
+              drag.current = { kind: 'clegend', gx: p.x - colorX, gy: p.y - colorY, moved: false };
+            }}
+          >
+            {/* Makes the gaps between the lines of the legend grabbable. */}
+            <rect data-editor x={-6} y={-14} width={190} height={colorTop + colorRows.length * 16 + 6} fill="transparent" />
+            {colorTitle && (
+              <text x={0} y={0} fontWeight="bold">
+                {colorTitle}
+              </text>
+            )}
+            {colorRows.map((r, i) => (
+              <g key={r.key} transform={`translate(0 ${colorTop + i * 16})`}>
+                <rect x={0} y={-10} width={24} height={12} fill={r.key} stroke="#000000" strokeWidth={0.8} />
+                <text x={32} y={0}>
+                  {r.name}
+                </text>
+              </g>
+            ))}
           </g>
         )}
 

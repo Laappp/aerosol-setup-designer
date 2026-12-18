@@ -12,7 +12,8 @@ export interface Theme {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Information on the drawing that the user can switch off. The keys are stored in Project.hide. */
-export const DISPLAY_OPTIONS: { key: string; label: string }[] = [
+/** A ticked option shows its information; with `invert`, ticking hides it. */
+export const DISPLAY_OPTIONS: { key: string; label: string; invert?: boolean }[] = [
   { key: 'tubeId', label: 'Tube IDs' },
   { key: 'tubeFlow', label: 'Tube flows' },
   { key: 'tubeLength', label: 'Tube lengths' },
@@ -22,6 +23,9 @@ export const DISPLAY_OPTIONS: { key: string; label: string }[] = [
   { key: 'size', label: 'Cut-off size and size range' },
   { key: 'dr', label: 'Dilution ratio at instruments' },
   { key: 'legend', label: 'Tubing legend' },
+  { key: 'colorLegend', label: 'Color legend' },
+  /** Black and white: boxes and text boxes are drawn without their background colors, and the color legend goes. */
+  { key: 'boxColors', label: 'B/W', invert: true },
   { key: 'utility', label: 'Utility ports, lines and parts' },
 ];
 

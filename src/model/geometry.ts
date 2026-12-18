@@ -36,17 +36,31 @@ function rot(x: number, y: number, r: Rotation): [number, number] {
   }
 }
 
+/** Smallest width and height of a resized box. */
+export const COMP_MIN = 40;
+/** Step of a box size: half of it keeps the edges on the grid around a center on the grid. */
+export const COMP_STEP = 2 * GRID;
+export const snapSize = (v: number) => Math.max(COMP_MIN, Math.round(v / COMP_STEP) * COMP_STEP);
+
+const valid = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= COMP_MIN;
+
+/** Unrotated size: the size the user gave a box, else the size of its type. Drawn symbols always have the size of their type. */
+export function boxSize(c: Pick<ComponentInstance, 'w' | 'h'>, type: ComponentType): { w: number; h: number } {
+  if (type.shape !== 'box') return { w: type.width, h: type.height };
+  return { w: valid(c.w) ? c.w : type.width, h: valid(c.h) ? c.h : type.height };
+}
+
 /** Drawn size. Boxes keep their size when rotated; only their ports move to the next side. */
-export function size(type: ComponentType, rotation: Rotation): { w: number; h: number } {
-  if (type.shape === 'box' || rotation % 180 === 0) return { w: type.width, h: type.height };
-  return { w: type.height, h: type.width };
+export function size(c: Pick<ComponentInstance, 'w' | 'h' | 'rotation'>, type: ComponentType): { w: number; h: number } {
+  const s = boxSize(c, type);
+  if (type.shape === 'box' || c.rotation % 180 === 0) return s;
+  return { w: s.h, h: s.w };
 }
 
 export function portGeom(c: ComponentInstance, type: ComponentType, portId: string): PortGeom | null {
   const p = type.ports.find((q) => q.id === portId);
   if (!p) return null;
-  const w = type.width;
-  const h = type.height;
+  const { w, h } = boxSize(c, type);
   const o = p.offset - 0.5;
   let lx: number, ly: number, dx: number, dy: number;
   if (type.shape === 'box') {

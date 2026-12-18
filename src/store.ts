@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { endOn, isLoose, type ComponentInstance, type ComponentType, type Note, type PortRef, type Project, type Rotation, type Tube, type TubeEnd } from './model/types';
 import { BUILTIN_TYPES, CORE_TYPES, emptyProject, typeMap } from './library/builtin';
 import { snap } from './model/geometry';
+import { carryColorNames } from './model/colors';
 import { exampleProject } from './library/example';
 import type { CatalogEntry } from './library/catalog';
 import { mergeMine, mineTypes, readMine, writeMine, type MineImport } from './library/mine';
@@ -58,6 +59,9 @@ export function parseProject(data: unknown, builtin: ReadonlySet<string> = BUILT
     ...(p.curved === true ? { curved: true } : {}),
     ...(Array.isArray(p.notes) ? { notes: p.notes } : {}),
     ...(p.legend && typeof p.legend.x === 'number' && typeof p.legend.y === 'number' ? { legend: { x: p.legend.x, y: p.legend.y } } : {}),
+    ...(p.colorNames && typeof p.colorNames === 'object' ? { colorNames: Object.fromEntries(Object.entries(p.colorNames).filter(([, v]) => typeof v === 'string')) } : {}),
+    ...(typeof p.colorTitle === 'string' && p.colorTitle ? { colorTitle: p.colorTitle } : {}),
+    ...(p.colorLegend && typeof p.colorLegend.x === 'number' && typeof p.colorLegend.y === 'number' ? { colorLegend: { x: p.colorLegend.x, y: p.colorLegend.y } } : {}),
     ...(Array.isArray(p.hide) ? { hide: p.hide.filter((k) => typeof k === 'string') } : {}),
     ...(Array.isArray(p.lossSizes) ? { lossSizes: p.lossSizes.filter((d) => typeof d === 'number' && d > 0) } : {}),
     ...(p.units && typeof p.units === 'object' ? { units: p.units } : {}),
@@ -231,7 +235,7 @@ export const useStore = create<State>((set, get) => ({
       if (!merge) past = [...past, s.project].slice(-HISTORY_LIMIT);
       lastEdit = { key: opts?.key ?? '', t: now };
     }
-    set({ project: renumberTubes(fn(s.project)), past, future: record ? [] : s.future, lastEdit });
+    set({ project: renumberTubes(carryColorNames(s.project, fn(s.project))), past, future: record ? [] : s.future, lastEdit });
   },
   checkpoint() {
     set((s) => ({ past: [...s.past, s.project].slice(-HISTORY_LIMIT), future: [], lastEdit: { key: '', t: 0 } }));
