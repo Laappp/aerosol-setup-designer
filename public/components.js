@@ -62,14 +62,14 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'capsssa', kind: 'instrument', make: 'Aerodyne', model: 'CAPS PMssa', flow: 0.85, icon: 'caps', info: 'Single scattering albedo monitor. Cavity attenuated phase shift gives the light extinction, an integrating sphere in the same cell the scattering.' },
   { id: 'acsm', kind: 'instrument', make: 'Aerodyne', model: 'ACSM', flow: 0.1, info: 'Aerosol chemical speciation monitor. Aerodynamic lens, vaporizer at about 600 °C, electron ionization and a mass spectrometer; non-refractory PM1 composition.' },
   { id: 'ams', kind: 'instrument', make: 'Aerodyne', model: 'AMS', flow: 0.1, info: 'Aerosol mass spectrometer. Aerodynamic lens, particle time-of-flight sizing, vaporizer at about 600 °C, electron ionization and a time-of-flight mass spectrometer.' },
-  { id: 'pamofr', kind: 'passthrough', make: 'Aerodyne', model: 'PAM-OFR', volume: 13000, alters: true, icon: 'oxidation-flow-reactor', info: 'Potential aerosol mass oxidation flow reactor. UV lamps make OH radicals and ozone in a 13 L cylinder that age the sample by days to weeks in about two minutes.' },
+  { id: 'pamofr', kind: 'passthrough', make: 'Aerodyne', model: 'PAM-OFR', volume: 13000, alters: true, info: 'Potential aerosol mass oxidation flow reactor. UV lamps make OH radicals and ozone in a 13 L cylinder that age the sample by days to weeks in about two minutes.' },
   { id: 'capsno2', kind: 'instrument', make: 'Aerodyne', model: 'CAPS NO2', flow: 0.85, icon: 'caps', info: 'NO2 monitor. Cavity attenuated phase shift: light absorption of NO2 at 450 nm in an optical cavity, measured directly without a converter.' },
 
   // Instruments: Aerosol Devices
   { id: 'magic210', kind: 'cpc', make: 'Aerosol Devices', model: 'MAGIC 210-LP', flow: 0.3, cutoff: 5, icon: 'magic-cpc', info: 'Water-based condensation particle counter with moderated growth and internal water cycling, so it runs for weeks without refilling. About 5 nm for soluble particles, 10 nm for fresh soot.' },
 
   // Instruments: Aerosol Dynamics
-  { id: 'spidermagic', kind: 'smps', make: 'Aerosol Dynamics', model: 'Spider MAGIC 810', dma: 'Spider radial DMA', cpc: 'MAGIC water CPC', flow: 0.3, sizeMin: 9.5, sizeMax: 500, icon: 'smps', info: 'Compact mobility spectrometer. A radial DMA selects particles by electrical mobility and a water-based MAGIC CPC counts them; 9.5–500 nm in 30 s. The aerosol flow is 0.2–0.3 L/min.' },
+  { id: 'spidermagic', kind: 'smps', make: 'Aerosol Dynamics', model: 'Spider MAGIC 810', dma: 'Spider radial DMA', cpc: 'MAGIC water CPC', flow: 0.3, sizeMin: 9.5, sizeMax: 500, icon: 'magic-cpc', info: 'Compact mobility spectrometer. A radial DMA selects particles by electrical mobility and a water-based MAGIC CPC counts them; 9.5–500 nm in 30 s. The aerosol flow is 0.2–0.3 L/min.' },
 
   // Instruments: AethLabs
   { id: 'ma200', kind: 'instrument', make: 'AethLabs', model: 'MA200', flow: 0.1, info: 'Portable aethalometer. Light absorption on filter tape at 5 wavelengths (375–880 nm) gives black carbon.' },
@@ -82,11 +82,11 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'ais', kind: 'instrument', make: 'Airel', model: 'AIS', flow: 60, info: 'Air ion spectrometer. Two DMA columns with electrometer rings measure positive and negative ions of 0.8–42 nm. Each column takes 30 L/min.' },
 
   // Instruments: Airmodus
-  { id: 'a20', kind: 'cpc', make: 'Airmodus', model: 'A20 CPC', flow: 1, cutoff: 5, aux: ['vacuum'], icon: 'cpc', info: 'Condensation particle counter. Particles grow in supersaturated butanol vapour and are counted optically.' },
+  { id: 'a20', kind: 'cpc', make: 'Airmodus', model: 'A20 CPC', flow: 1, cutoff: 5, aux: ['vacuum'], info: 'Condensation particle counter. Particles grow in supersaturated butanol vapour and are counted optically.' },
   { id: 'a10', kind: 'psm', make: 'Airmodus', model: 'A10 PSM', flow: 2.5, sizeMin: 1, sizeMax: 4, aux: ['vacuum', 'air'], info: 'Particle size magnifier. Diethylene glycol vapour grows particles of about 1–4 nm so that the CPC behind it can count them.' },
-  { id: 'a11', kind: 'instrument', make: 'Airmodus', model: 'A11 nCNC', flow: 2.5, aux: ['vacuum', 'air'], icon: 'cpc', info: 'A10 PSM and A20 CPC as one system. Diethylene glycol first, then butanol; counts particles from about 1 nm.' },
-  { id: 'a23', kind: 'cpc', make: 'Airmodus', model: 'A23 CPC', flow: 1, cutoff: 23, aux: ['vacuum'], icon: 'cpc', info: 'Condensation particle counter for vehicle exhaust after the PMP protocol: counts solid particles from 23 nm. Particles grow in supersaturated butanol vapour and are counted optically.' },
-  { id: 'asmps', kind: 'smps', make: 'Airmodus', model: 'A-SMPS', dma: 'Airmodus Hauke-type DMA', cpc: 'Airmodus A20 CPC', flow: 1, sizeMin: 10, sizeMax: 800, icon: 'smps', info: 'Scanning mobility particle sizer. A neutralizer and a Hauke-type DMA select one mobility size at a time and an Airmodus CPC counts it. 10–800 nm as CEN requires, 5–1000 nm depending on the CPC.' },
+  { id: 'a11', kind: 'instrument', make: 'Airmodus', model: 'A11 nCNC', flow: 2.5, aux: ['vacuum', 'air'], info: 'A10 PSM and A20 CPC as one system. Diethylene glycol first, then butanol; counts particles from about 1 nm.' },
+  { id: 'a23', kind: 'cpc', make: 'Airmodus', model: 'A23 CPC', flow: 1, cutoff: 23, aux: ['vacuum'], info: 'Condensation particle counter for vehicle exhaust after the PMP protocol: counts solid particles from 23 nm. Particles grow in supersaturated butanol vapour and are counted optically.' },
+  { id: 'asmps', kind: 'smps', make: 'Airmodus', model: 'A-SMPS', dma: 'Airmodus Hauke-type DMA', cpc: 'Airmodus A20 CPC', flow: 1, sizeMin: 10, sizeMax: 800, info: 'Scanning mobility particle sizer. A neutralizer and a Hauke-type DMA select one mobility size at a time and an Airmodus CPC counts it. 10–800 nm as CEN requires, 5–1000 nm depending on the CPC.' },
 
   // Instruments: Alphasense
   { id: 'opcn3', kind: 'instrument', make: 'Alphasense', model: 'OPC-N3', flow: 5.5, info: 'Small optical particle counter with a fan in place of a pump, about 0.35 to 40 µm. Only a part of the total flow passes the laser.' },
@@ -100,8 +100,8 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'avlmovepn', kind: 'instrument', make: 'AVL', model: 'M.O.V.E PN PEMS', flow: 1.5, info: 'On-road particle number system (PN-PEMS): hot dilution, catalytic stripper and a diffusion charger that counts solid particles from 23 nm.' },
 
   // Instruments: Brechtel
-  { id: 'mcpc1720', kind: 'cpc', make: 'Brechtel', model: 'MCPC 1720', flow: 0.36, cutoff: 7, icon: 'cpc', info: 'Mixing condensation particle counter. Sample and butanol-saturated air are mixed for a fast response.' },
-  { id: 'msems', kind: 'smps', make: 'Brechtel', model: 'mSEMS 9404', dma: 'Brechtel miniature DMA', cpc: 'Brechtel MCPC 1720', flow: 0.36, sizeMin: 5, sizeMax: 375, icon: 'smps', info: 'Miniature scanning electrical mobility sizer for drones, balloons and aircraft. A small DMA and a mixing CPC; aerosol flow 0.1–0.76 L/min.' },
+  { id: 'mcpc1720', kind: 'cpc', make: 'Brechtel', model: 'MCPC 1720', flow: 0.36, cutoff: 7, info: 'Mixing condensation particle counter. Sample and butanol-saturated air are mixed for a fast response.' },
+  { id: 'msems', kind: 'smps', make: 'Brechtel', model: 'mSEMS 9404', dma: 'Brechtel miniature DMA', cpc: 'Brechtel MCPC 1720', flow: 0.36, sizeMin: 5, sizeMax: 375, info: 'Miniature scanning electrical mobility sizer for drones, balloons and aircraft. A small DMA and a mixing CPC; aerosol flow 0.1–0.76 L/min.' },
   { id: 'tap', kind: 'instrument', make: 'Brechtel', model: 'TAP 2901', flow: 1.7, info: 'Tricolor absorption photometer. Light transmission through a filter at 467, 528 and 652 nm gives the absorption coefficient, like the PSAP, with 8 filter spots used in turn.' },
   { id: 'pils', kind: 'instrument', make: 'Brechtel', model: 'PILS 4001', flow: 16.7, info: 'Particle-into-liquid sampler. Supersaturated steam grows the particles into droplets that an impactor collects into a liquid flow for ion chromatography or other analysis. Put denuders in front to remove gases.' },
 
@@ -146,16 +146,16 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'dx4000', kind: 'instrument', make: 'Gasmet', model: 'DX4000 FTIR', flow: 4, info: 'Multi-gas analyzer for hot, wet gas. Fourier-transform infrared spectroscopy in a cell heated to 180 °C.' },
 
   // Instruments: Grimm
-  { id: 'grimm5416', kind: 'cpc', make: 'Grimm', model: 'CPC 5416', flow: 0.3, cutoff: 4, icon: 'cpc', info: 'Condensation particle counter. Particles grow in supersaturated butanol vapour and are counted optically.' },
-  { id: 'grimmldma', kind: 'dma', make: 'Grimm', model: 'Vienna L-DMA', sizeMin: 10, sizeMax: 1100, icon: 'dma', info: 'Differential mobility analyzer. Selects charged particles by electrical mobility between two cylinders; needs a neutralizer and sheath air.' },
-  { id: 'grimmmdma', kind: 'dma', make: 'Grimm', model: 'Vienna M-DMA', sizeMin: 5, sizeMax: 350, icon: 'dma', info: 'Differential mobility analyzer. Selects charged particles by electrical mobility between two cylinders; needs a neutralizer and sheath air.' },
-  { id: 'grimm11d', kind: 'instrument', make: 'Grimm', model: '11-D', flow: 1.2, icon: 'ops', info: 'Optical aerosol spectrometer. Sizes single particles by scattered laser light, about 0.25–35 µm in 31 channels.' },
-  { id: 'grimmsmpsc', kind: 'smps', make: 'Grimm', model: 'SMPS+C', dma: 'Grimm Vienna L-DMA', cpc: 'Grimm CPC 5416', flow: 0.3, sizeMin: 10, sizeMax: 1100, icon: 'smps', info: 'Scanning mobility particle sizer. A neutralizer and a Vienna-type DMA select one mobility size at a time and a CPC counts it; the M-DMA gives 5–350 nm instead.' },
-  { id: 'grimm1109', kind: 'instrument', make: 'Grimm', model: '1.109', flow: 1.2, icon: 'ops', info: 'Portable optical aerosol spectrometer. Sizes single particles by scattered laser light, about 0.25–32 µm in 31 channels.' },
+  { id: 'grimm5416', kind: 'cpc', make: 'Grimm', model: 'CPC 5416', flow: 0.3, cutoff: 4, info: 'Condensation particle counter. Particles grow in supersaturated butanol vapour and are counted optically.' },
+  { id: 'grimmldma', kind: 'dma', make: 'Grimm', model: 'Vienna L-DMA', sizeMin: 10, sizeMax: 1100, info: 'Differential mobility analyzer. Selects charged particles by electrical mobility between two cylinders; needs a neutralizer and sheath air.' },
+  { id: 'grimmmdma', kind: 'dma', make: 'Grimm', model: 'Vienna M-DMA', sizeMin: 5, sizeMax: 350, info: 'Differential mobility analyzer. Selects charged particles by electrical mobility between two cylinders; needs a neutralizer and sheath air.' },
+  { id: 'grimm11d', kind: 'instrument', make: 'Grimm', model: '11-D', flow: 1.2, info: 'Optical aerosol spectrometer. Sizes single particles by scattered laser light, about 0.25–35 µm in 31 channels.' },
+  { id: 'grimmsmpsc', kind: 'smps', make: 'Grimm', model: 'SMPS+C', dma: 'Grimm Vienna L-DMA', cpc: 'Grimm CPC 5416', flow: 0.3, sizeMin: 10, sizeMax: 1100, info: 'Scanning mobility particle sizer. A neutralizer and a Vienna-type DMA select one mobility size at a time and a CPC counts it; the M-DMA gives 5–350 nm instead.' },
+  { id: 'grimm1109', kind: 'instrument', make: 'Grimm', model: '1.109', flow: 1.2, info: 'Portable optical aerosol spectrometer. Sizes single particles by scattered laser light, about 0.25–32 µm in 31 channels.' },
   { id: 'edm180', kind: 'instrument', make: 'Grimm', model: 'EDM 180', flow: 1.2, info: 'Environmental dust monitor. Counts and sizes single particles by scattered laser light, about 0.25–32 µm, and converts the counts to PM10, PM2.5 and PM1 mass.' },
 
   // Instruments: Handix
-  { id: 'pops', kind: 'instrument', make: 'Handix', model: 'POPS', flow: 0.18, icon: 'ops', info: 'Portable optical particle spectrometer. Sizes single particles by scattered 405 nm laser light, about 0.13–3 µm.' },
+  { id: 'pops', kind: 'instrument', make: 'Handix', model: 'POPS', flow: 0.18, info: 'Portable optical particle spectrometer. Sizes single particles by scattered 405 nm laser light, about 0.13–3 µm.' },
 
   // Instruments: Horiba
   { id: 'apna370', kind: 'instrument', make: 'Horiba', model: 'APNA-370 NOx', flow: 0.8, info: 'NO, NO2 and NOx analyzer. Chemiluminescence of NO with ozone, with cross-flow modulation between sample and reference.' },
@@ -197,8 +197,8 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'partector2', kind: 'instrument', make: 'Naneos', model: 'Partector 2', flow: 0.5, icon: 'partector', info: 'Diffusion charger. Measures the current induced by charged particles; gives lung-deposited surface area, number and mean size. No working liquid.' },
 
   // Instruments: Palas
-  { id: 'fidas200', kind: 'instrument', make: 'Palas', model: 'Fidas 200', flow: 4.8, icon: 'ops', info: 'Optical aerosol spectrometer. Sizes single particles by scattered white LED light, about 0.18–18 µm; reports PM fractions.' },
-  { id: 'welas', kind: 'instrument', make: 'Palas', model: 'Promo 2000 welas', flow: 5, icon: 'ops', info: 'Optical particle spectrometer, common in filter testing. White light scattered by single particles at 90° gives their size; the range depends on the welas sensor, for example 2300.' },
+  { id: 'fidas200', kind: 'instrument', make: 'Palas', model: 'Fidas 200', flow: 4.8, info: 'Optical aerosol spectrometer. Sizes single particles by scattered white LED light, about 0.18–18 µm; reports PM fractions.' },
+  { id: 'welas', kind: 'instrument', make: 'Palas', model: 'Promo 2000 welas', flow: 5, info: 'Optical particle spectrometer, common in filter testing. White light scattered by single particles at 90° gives their size; the range depends on the welas sensor, for example 2300.' },
 
   // Instruments: Pegasor
   { id: 'ppsm', kind: 'instrument', make: 'Pegasor', model: 'PPS-M', flow: 6, aux: ['air'], info: 'Diffusion charger for exhaust. Clean compressed air drives an ejector that draws the sample past a corona charger; the current carried away by the charged particles gives number and mass. No dilution needed.' },
@@ -283,7 +283,7 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'nanomoudi', kind: 'instrument', make: 'TSI', model: 'NanoMOUDI 125', flow: 10, icon: 'moudi', info: 'Micro-orifice impactor down to 10 nm. 13 rotating stages collect size-classified samples for weighing and chemical analysis.' },
 
   // Instruments without a make
-  { id: 'gopam', kind: 'passthrough', name: 'GO:PAM', volume: 7200, alters: true, icon: 'oxidation-flow-reactor', info: 'Gothenburg potential aerosol mass oxidation flow reactor: a quartz tube, 100 cm long and 9.6 cm wide, with UV lamps that make OH radicals and ozone to age the sample. Residence time about 35 s at its usual flow.' },
+  { id: 'gopam', kind: 'passthrough', name: 'GO:PAM', volume: 7200, alters: true, info: 'Gothenburg potential aerosol mass oxidation flow reactor: a quartz tube, 100 cm long and 9.6 cm wide, with UV lamps that make OH radicals and ozone to age the sample. Residence time about 35 s at its usual flow.' },
 
   // Conditioning
   { id: 'silicadryer', kind: 'conditioner', name: 'Diffusion dryer', icon: 'dryer-3', info: 'Dries the sample by diffusion of water vapour through a mesh tube into silica gel. Small particles are lost by diffusion.' },
@@ -300,7 +300,7 @@ globalThis.SETUP_COMPONENTS = [
   { id: 'thermodenuder', kind: 'conditioner', name: 'Thermodenuder', temp: 250, info: 'Heats the sample to evaporate volatile material; activated carbon then adsorbs the vapours.' },
   { id: 'catstripper', kind: 'conditioner', name: 'Catalytic stripper', temp: 350, icon: 'catalytic-stripper', info: 'Heated oxidation catalyst that removes volatile and semi-volatile material, leaving the solid particles.' },
   { id: 'denuder', kind: 'conditioner', name: 'Gas denuder', info: 'Removes gases while particles pass: the gas molecules diffuse to a coated or activated carbon wall, the particles are too slow to reach it.' },
-  { id: 'ofr', kind: 'conditioner', name: 'Oxidation flow reactor', volume: 13000, alters: true, icon: 'oxidation-flow-reactor', info: 'Oxidation flow reactor. UV lamps make OH radicals and ozone that age the sample by days in a few minutes. The volume sets the residence time.' },
+  { id: 'ofr', kind: 'conditioner', name: 'Oxidation flow reactor', volume: 13000, alters: true, info: 'Oxidation flow reactor. UV lamps make OH radicals and ozone that age the sample by days in a few minutes. The volume sets the residence time.' },
   { id: 'mixer', kind: 'conditioner', name: 'Static mixer', icon: 'static-mixer', info: 'Fixed vanes that mix two flows across the tube. Coarse particles can be lost on the vanes.' },
   { id: 'restube', kind: 'conditioner', name: 'Residence time tube', time: 10, info: 'A tube or chamber that holds the sample for a set time, for example to let a reaction or evaporation finish. It adds the set residence time, whatever the flow.' },
   { id: 'buffer', kind: 'conditioner', name: 'Buffer volume', volume: 1000, info: 'Empty volume that damps fast concentration and pressure changes. It adds residence time.' },
