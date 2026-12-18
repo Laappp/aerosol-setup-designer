@@ -57,7 +57,11 @@ export function size(c: Pick<ComponentInstance, 'w' | 'h' | 'rotation'>, type: C
   return { w: s.h, h: s.w };
 }
 
-export function portGeom(c: ComponentInstance, type: ComponentType, portId: string): PortGeom | null {
+/**
+ * Where a port is. `clearTop`, set while a box shows an icon (see withIconRoom), moves a port on the top edge
+ * that would be under the icon to beside it: an inlet in the middle goes left, any other port right.
+ */
+export function portGeom(c: ComponentInstance & { clearTop?: number }, type: ComponentType, portId: string): PortGeom | null {
   const p = type.ports.find((q) => q.id === portId);
   if (!p) return null;
   const { w, h } = boxSize(c, type);
@@ -69,6 +73,7 @@ export function portGeom(c: ComponentInstance, type: ComponentType, portId: stri
     [dx, dy] = DIR[side];
     lx = dx !== 0 ? (dx * w) / 2 : o * w;
     ly = dy !== 0 ? (dy * h) / 2 : o * h;
+    if (side === 'top' && c.clearTop && Math.abs(lx) < c.clearTop) lx = (lx < 0 || (lx === 0 && p.id === 'in') ? -1 : 1) * c.clearTop;
   } else {
     const m = c.flip ? -1 : 1;
     const sx = DIR[p.side][0];

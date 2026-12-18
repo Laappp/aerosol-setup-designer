@@ -45,6 +45,14 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           <summary>License text</summary>
           <pre>{licenseText}</pre>
         </details>
+        <p>
+          The instrument icons come from the{' '}
+          <a href="https://github.com/tsipkens/aerosol-icon-project" target="_blank" rel="noreferrer">
+            Aerosol icon project
+          </a>{' '}
+          (doi:10.5281/zenodo.22691988) and are under the GNU General Public License version 3, in ICONS_LICENSE.txt beside the app. They are in a
+          file of their own, icons.js, and are not part of the app itself. Drawings exported with icons contain this artwork.
+        </p>
 
         <h3>How the results are calculated</h3>
         <p>

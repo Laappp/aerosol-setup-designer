@@ -23,6 +23,7 @@ export const DISPLAY_OPTIONS: { key: string; label: string; invert?: boolean }[]
   { key: 'size', label: 'Cut-off size and size range' },
   { key: 'dr', label: 'Dilution ratio at instruments' },
   { key: 'legend', label: 'Tubing legend' },
+  { key: 'icons', label: 'Instrument icons' },
   { key: 'colorLegend', label: 'Color legend' },
   /** Black and white: boxes and text boxes are drawn without their background colors, and the color legend goes. */
   { key: 'boxColors', label: 'B/W', invert: true },

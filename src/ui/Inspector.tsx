@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { endOn, type ComponentInstance, type ComponentType, type Material, type Note, type NoteBox, type Tube, type TubeEnd } from '../model/types';
 import { BOX_MIN, endLabel } from '../model/notes';
 import { overWhite, swatchesInUse } from '../model/colors';
+import { ICONS, withIconRoom } from '../library/icons';
 import { COMP_MIN, COMP_STEP, boxSize, snap, snapSize } from '../model/geometry';
 import { UNITS, fromBase, toBase, unitOf, type Quantity } from '../model/units';
 import { DASH_PRESETS, DIAMETER_PRESETS, typeMap } from '../library/builtin';
@@ -11,6 +12,9 @@ import { allTypes, uid, useStore } from '../store';
 import { NumInput } from './NumInput';
 import { DISPLAY_OPTIONS } from './theme';
 import { METHOD, type MethodSection } from './methods';
+
+/** Value of the icon menu for "the icon of the component type". */
+const DEFAULT_ICON = '@default';
 
 function Field({ label, unit, children }: { label: string; unit?: string; children: React.ReactNode }) {
   return (
@@ -256,6 +260,8 @@ const conc = (v: number | null | undefined, unit: string) => (v === null || v ==
 
 function ComponentInspector({ comp, type, sol }: { comp: ComponentInstance; type: ComponentType; sol: Solution }) {
   const st = useStore.getState();
+  /** The box as drawn: taller with a shown icon, so the size fields show what is on the canvas. */
+  const drawn = withIconRoom(comp, type, !useStore((s) => s.project.hide)?.includes('icons'));
   const p = comp.params;
   /** A number parameter; q null = a number without a unit, such as a ratio. */
   const numParam = (key: string, label: string, q: Quantity | null = 'flow', min: number | undefined = 0) =>
@@ -555,12 +561,25 @@ function ComponentInspector({ comp, type, sol }: { comp: ComponentInstance; type
       {type.shape === 'box' && (
         <>
           <Field label="Width" unit="px">
-            <NumInput value={boxSize(comp, type).w} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { w: snapSize(v) }, `cw:${comp.id}`)} />
+            <NumInput value={boxSize(drawn, type).w} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { w: snapSize(v) }, `cw:${comp.id}`)} />
           </Field>
           <Field label="Height" unit="px">
-            <NumInput value={boxSize(comp, type).h} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { h: snapSize(v) }, `ch:${comp.id}`)} />
+            <NumInput value={boxSize(drawn, type).h} min={COMP_MIN} step={COMP_STEP} onChange={(v) => v !== null && st.patchComponent(comp.id, { h: snapSize(v) }, `ch:${comp.id}`)} />
           </Field>
           <Background value={comp} undoKey={`bg:${comp.id}`} onChange={(bg, key) => st.patchComponent(comp.id, bg, key)} />
+          {ICONS.size > 0 && (
+            <Field label="Icon">
+              <select value={comp.icon === undefined ? DEFAULT_ICON : comp.icon} onChange={(e) => st.patchComponent(comp.id, { icon: e.target.value === DEFAULT_ICON ? undefined : e.target.value })}>
+                <option value={DEFAULT_ICON}>Default{type.icon ? ` (${ICONS.get(type.icon)?.name ?? type.icon})` : ' (none)'}</option>
+                <option value="">None</option>
+                {[...ICONS].map(([id, icon]) => (
+                  <option key={id} value={id}>
+                    {icon.name === id ? id : `${icon.name}: ${id}`}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
         </>
       )}
 

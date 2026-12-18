@@ -59,6 +59,8 @@ export interface ComponentType {
   kind?: 'cpc' | 'dma' | 'psm' | 'smps';
   /** Changes the particles in a way that cannot be estimated, as a DMA or an oxidation flow reactor does: no number or mass concentration is given behind it. */
   alters?: boolean;
+  /** Icon drawn on the box, by its name in icons.js. */
+  icon?: string;
 }
 
 export type Rotation = 0 | 90 | 180 | 270;
@@ -75,6 +77,8 @@ export interface ComponentInstance {
   /** Size of a box the user resized, unrotated; unset = the size of its type. Only box shapes use it. */
   w?: number;
   h?: number;
+  /** Icon of a box, by its name in icons.js: '' = none; unset = the icon of its type. */
+  icon?: string;
   /** Background color of a box, as #rrggbb, for example to show who brings it; unset = white. Only box shapes use it. */
   fill?: string;
   /** Opacity of the background over white, 0..1; unset = 1. */

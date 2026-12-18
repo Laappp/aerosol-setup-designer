@@ -7,7 +7,8 @@ import { colorLegend } from '../model/colors';
 import { formatIn } from '../model/units';
 import { formatNumber, type Solution } from '../solver/solve';
 import { useStore } from '../store';
-import { ComponentSymbol } from './Symbol';
+import { ComponentSymbol, ICON_GRAY } from './Symbol';
+import { withIconRoom } from '../library/icons';
 import { ACCENT, FONT, THEMES } from './theme';
 
 type Drag =
@@ -57,6 +58,9 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
   const showLength = !hide.has('tubeLength');
   /** Off = the drawing for publication: no vacuum and compressed air ports, lines and parts. */
   const showUtility = !hide.has('utility');
+  /** A box with a shown icon is taller; geometry is worked out from the component as drawn. */
+  const showIcons = !hide.has('icons');
+  const room = <C extends ComponentInstance>(c: C, type: ComponentType): C => withIconRoom(c, type, showIcons);
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<{ from: Pt; to: Pt } | null>(null);
   const lastWaypointPress = useRef({ key: '', t: 0 });
@@ -75,7 +79,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
     for (const c of st.project.components) {
       const type = tm.get(c.typeId);
       if (!type) continue;
-      const s = size(c, type);
+      const s = size(room(c, type), type);
       x0 = Math.min(x0, c.x - s.w / 2);
       x1 = Math.max(x1, c.x + s.w / 2);
       y0 = Math.min(y0, c.y - s.h / 2);
@@ -112,7 +116,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
   const geomOf = (ref: PortRef): PortGeom | null => {
     const c = compById.get(ref.component);
     const type = c && types.get(c.typeId);
-    if (c && type) return portGeom(c, type, ref.port);
+    if (c && type) return portGeom(room(c, type), type, ref.port);
     const n = noteById.get(ref.component);
     return n ? boxPortGeom(n, ref.port) : null;
   };
@@ -233,7 +237,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
       if (!c || !type) return;
       const w = snapSize(p.x - d.left);
       const h = snapSize(p.y - d.top);
-      const now = boxSize(c, type);
+      const now = boxSize(room(c, type), type);
       if (w === now.w && h === now.h) return;
       if (!d.moved) {
         st.checkpoint();
@@ -330,7 +334,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
       for (const port of portsOf(c, type)) {
         const ref = { component: c.id, port: port.id };
         if (occupied.has(portKey(ref))) continue;
-        const g = portGeom(c, type, port.id)!;
+        const g = portGeom(room(c, type), type, port.id)!;
         const dist = Math.hypot(g.hx - p.x, g.hy - p.y);
         if (dist < bestDist) {
           bestDist = dist;
@@ -424,7 +428,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
     for (const c of project.components) {
       const type = types.get(c.typeId);
       if (!type) continue;
-      const s = size(c, type);
+      const s = size(room(c, type), type);
       legendX = Math.min(legendX, c.x - s.w / 2);
       legendY = Math.max(legendY, c.y + s.h / 2);
     }
@@ -566,6 +570,12 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
         </pattern>
       </defs>
       <g id="world" transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+        {/* Draws the icons in grays in black and white; part of the export. */}
+        <defs>
+          <filter id={ICON_GRAY}>
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+        </defs>
         <rect data-editor x={-20000} y={-20000} width={40000} height={40000} fill="url(#grid)" onPointerDown={onBackgroundDown} />
 
         {/* Text boxes lie under the drawing, so a box with a background can frame a part of it. */}
@@ -701,7 +711,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
         {project.components.map((c) => {
           const type = types.get(c.typeId);
           if (!type || !compShown(c)) return null;
-          const s = size(c, type);
+          const s = size(room(c, type), type);
           const selected = multi.includes(c.id);
           const warned = sol.warnings.some((w) => w.componentId === c.id);
           return (
@@ -726,7 +736,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
               {/* invisible hit area so thin symbols are easy to grab */}
               <rect data-editor x={c.x - s.w / 2} y={c.y - s.h / 2} width={s.w} height={s.h} fill="transparent" />
               <ComponentSymbol
-                comp={c}
+                comp={room(c, type)}
                 type={type}
                 sol={sol}
                 theme={theme}
@@ -749,7 +759,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
                   // An extra port that is not in use shows only with the utility ports.
                   const free = !occupied.has(portKey({ component: c.id, port: port.id }));
                   if (!kind || (port.aux && !showUtility && free)) return null;
-                  const g = portGeom(c, type, port.id)!;
+                  const g = portGeom(room(c, type), type, port.id)!;
                   // On a free port the arrowhead sits clear of the handle.
                   const gap = free ? 6 : 0;
                   // Of two ports on one side, the first has its name on the left.
@@ -835,7 +845,7 @@ export function Canvas({ sol, svgRef }: { sol: Solution; svgRef: RefObject<SVGSV
             if (!type) return null;
             return portsOf(c, type).map((port) => {
               const ref = { component: c.id, port: port.id };
-              return occupied.has(portKey(ref)) ? null : handle(ref, portGeom(c, type, port.id)!, port.aux);
+              return occupied.has(portKey(ref)) ? null : handle(ref, portGeom(room(c, type), type, port.id)!, port.aux);
             });
           })}
           {(project.notes ?? []).map((n) =>

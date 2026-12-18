@@ -44,6 +44,8 @@ export interface CatalogEntry {
   exhaust?: boolean;
   /** Instrument: supply ports beside the sample flow, for planning: 'vacuum', 'air' (compressed air). */
   aux?: ('vacuum' | 'air')[];
+  /** Icon on the box, by its name in icons.js, for example 'cpc'. */
+  icon?: string;
 }
 
 const KINDS: CatalogEntry['kind'][] = ['instrument', 'cpc', 'dma', 'smps', 'psm', 'passthrough', 'conditioner', 'diluter', 'source'];
@@ -109,7 +111,7 @@ function baseType(e: CatalogEntry): ComponentType {
   if (!e || typeof e !== 'object') throw new Error('is not an entry in curly brackets');
   if (typeof e.id !== 'string' || e.id.trim() === '') throw new Error('has no id');
   if (!KINDS.includes(e.kind)) throw new Error(`has the unknown kind "${String(e.kind)}"; use one of ${KINDS.join(', ')}`);
-  for (const key of ['name', 'make', 'info'] as const) if (e[key] !== undefined && typeof e[key] !== 'string') throw new Error(`needs text for "${key}"`);
+  for (const key of ['name', 'make', 'info', 'icon'] as const) if (e[key] !== undefined && typeof e[key] !== 'string') throw new Error(`needs text for "${key}"`);
   const name = e.name ?? [e.make, e.model].filter(Boolean).join(' ');
   if (!name) throw new Error('has no name: give "name", or "make" and "model"');
   const number = (key: 'flow' | 'cutoff' | 'sizeMin' | 'sizeMax' | 'ratio', min = 0): number => {
@@ -130,6 +132,7 @@ function baseType(e: CatalogEntry): ComponentType {
     ...(e.make ? { make: e.make } : {}),
     ...(e.info ? { info: e.info } : {}),
     ...(e.hidden ? { hidden: true } : {}),
+    ...(e.icon ? { icon: e.icon } : {}),
     ...(e.kind === 'dma' || ((e.kind === 'passthrough' || e.kind === 'conditioner') && e.alters === true) ? { alters: true } : {}),
   };
   const inlet = e.inlet ?? 'left';
@@ -233,7 +236,7 @@ export function readCatalog(raw: unknown, taken: Iterable<string> = [], source =
 
 const FIELD_ORDER: (keyof CatalogEntry)[] = [
   'id', 'kind', 'make', 'model', 'name', 'flow', 'cutoff', 'dma', 'cpc', 'sizeMin', 'sizeMax',
-  'cut', 'temp', 'volume', 'time', 'ratio', 'needsAir', 'bridge', 'line', 'alters', 'inlet', 'exhaust', 'aux', 'hidden', 'info',
+  'cut', 'temp', 'volume', 'time', 'ratio', 'needsAir', 'bridge', 'line', 'alters', 'inlet', 'exhaust', 'aux', 'icon', 'hidden', 'info',
 ];
 
 /** The entry as one line of components.js. */

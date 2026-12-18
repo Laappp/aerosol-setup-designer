@@ -25,12 +25,13 @@ Nothing is installed and nothing is sent anywhere. A setup is kept in the file y
 
 ## Running the app
 
-The app is a folder with two files that must stay together, two license files, and a folder for setups:
+The app is a folder with two files that must stay together, an optional icon file, license files, and a folder for setups:
 
 | File | What it is |
 |---|---|
 | `index.html` | The app. Open it with a double-click. |
 | `components.js` | The list of instruments, conditioners, diluters and gas sources. You can edit it. |
+| `icons.js`, `ICONS_LICENSE.txt` | Instrument icons and their license (GPL-3.0). Optional: without them the app works the same, without icons. |
 | `setups/` | A folder for your setup files, with `example.json` in it. Optional: setups can be saved anywhere. |
 | `LICENSE.txt`, `THIRD_PARTY_LICENSES.txt` | The license of the app and of the libraries built into `index.html`. Keep them in the folder when you share the app. |
 
@@ -123,6 +124,8 @@ For a diluter:
 A `passthrough` or `conditioner` can have `alters: true` when it changes the particles in a way that cannot be estimated, as an oxidation flow reactor does. No number or mass concentration is then given for anything behind it. A `dma` always counts as such.
 
 An instrument can also have `inlet: 'top'` (or `'right'`, `'bottom'`; the inlet is on the left when not given) and `exhaust: true` for an exhaust port on the opposite side that always shows. Without it, the exhaust port shows together with the utility ports.
+
+Any entry drawn as a box (instruments, CPCs, DMAs, SMPS, PSMs, passthroughs, conditioners) can have `icon: 'cpc'`: the name of an icon in `icons.js`. The icon sits on the middle of the top edge of the box, half outside, and the box is 20 px taller to make room for it. An entry without `icon` has none. A name that `icons.js` does not have gives a message over the drawing, and the box shows without an icon. In the app, the Icon menu of a placed component picks another icon or none, and "Instrument icons" in the display options hides them all. With **B/W** ticked they are drawn in grays.
 
 An instrument can have `aux: ['vacuum']`, `aux: ['air']` or `aux: ['vacuum', 'air']` for the supply ports it needs: external vacuum and compressed air. See "Utility ports and lines" below.
 
@@ -469,7 +472,7 @@ npm test         unit tests
 npm run build    type check, then build into dist/
 ```
 
-`dist/` then holds `index.html`, with all code and styles inside it, and `components.js`, the `setups` folder and the two license files, copied from `public/`. Share the whole folder.
+`dist/` then holds `index.html`, with all code and styles inside it, and `components.js`, `icons.js`, the `setups` folder and the license files, copied from `public/`. Share the whole folder.
 
 `public/THIRD_PARTY_LICENSES.txt` lists the libraries that the build puts into `index.html`. Update it when you add a runtime dependency or upgrade one. `public/LICENSE.txt` is a copy of `LICENSE`.
 
@@ -478,6 +481,7 @@ Source layout:
 | Path | Contents |
 |---|---|
 | `public/components.js` | The component list that users edit |
+| `public/icons.js` | Instrument icons, written by `npm run icons` from `aerosol-icon-project/` (`scripts/build-icons.ts`, `src/library/iconSvg.ts`) |
 | `src/library/catalog.ts` | Turns a `components.js` entry into a component type; reports bad entries |
 | `src/library/mine.ts` | "My components": the user's own entries in the browser, export and import |
 | `src/library/builtin.ts` | The basic parts, default tubing materials, the empty setup |
@@ -502,6 +506,10 @@ A setup file is JSON: the `Project` type in `src/model/types.ts`. Version 1 file
 The app is released under the MIT license: see [LICENSE](LICENSE). It is provided as is, without warranty. The flows, size ranges and other values in `components.js` are nominal; check them against the datasheet of your own unit.
 
 `index.html` includes React, React DOM, Scheduler and Zustand, all under the MIT license. Their license texts are in `THIRD_PARTY_LICENSES.txt`.
+
+The instrument icons in `icons.js` come from the [Aerosol icon project](https://github.com/tsipkens/aerosol-icon-project) ([doi:10.5281/zenodo.22691988](https://doi.org/10.5281/zenodo.22691988)) and are under the GNU General Public License version 3: see `ICONS_LICENSE.txt`. They are kept in a file of their own, beside the app, and are not part of `index.html`. Drawings exported with icons on them contain this artwork; check its license before you publish them.
+
+To update the icons, put the icon project in the `aerosol-icon-project` folder (it is not kept in git) and run `npm run icons`, which writes `public/icons.js`.
 
 The round **i** button in the top right corner of the app shows the same information.
 

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { ICON_ROOM, iconOf, iconSize, readIcons, withIconRoom } from './icons';
+import { expandEntry, entryLine } from './catalog';
+import { unknownIcons } from './builtin';
+import { boxSize, portGeom } from '../model/geometry';
+import type { ComponentInstance } from '../model/types';
+
+const icons = readIcons({ cpc: { name: 'CPC', viewBox: '0 0 10 10', body: '<g />' }, broken: { name: 'x' } });
+const cpc = expandEntry({ id: 'c1', kind: 'cpc', make: 'Acme', model: 'C1', flow: 1, cutoff: 10, icon: 'cpc' });
+const plain = expandEntry({ id: 'c2', kind: 'cpc', make: 'Acme', model: 'C2', flow: 1, cutoff: 10 });
+const inst = (extra: Partial<ComponentInstance> = {}): ComponentInstance => ({ id: 'a', typeId: 'c1', x: 0, y: 0, rotation: 0, label: '', params: {}, ...extra });
+
+describe('icons', () => {
+  it('reads the icons of icons.js and leaves out broken ones', () => {
+    expect([...icons.keys()]).toEqual(['cpc']);
+    expect(readIcons(undefined).size).toBe(0);
+  });
+
+  it('takes the icon from components.js, and keeps it in the written line', () => {
+    expect(cpc.icon).toBe('cpc');
+    expect(entryLine({ id: 'c1', kind: 'cpc', make: 'Acme', model: 'C1', icon: 'cpc' })).toContain("icon: 'cpc'");
+    expect(() => expandEntry({ id: 'c3', kind: 'cpc', name: 'C3', flow: 1, cutoff: 10, icon: 5 as unknown as string })).toThrow('icon');
+  });
+
+  it('lets a placed component choose another icon or none', () => {
+    expect(iconOf(inst(), cpc, icons)?.name).toBe('CPC');
+    expect(iconOf(inst({ icon: '' }), cpc, icons)).toBeUndefined();
+    expect(iconOf(inst({ icon: 'cpc' }), plain, icons)?.name).toBe('CPC');
+    expect(iconOf(inst({ icon: 'unknown' }), cpc, icons)).toBeUndefined();
+  });
+
+  it('makes a box with a shown icon taller, unless its height was set', () => {
+    expect(boxSize(withIconRoom(inst(), cpc, true, icons), cpc).h).toBe(cpc.height + ICON_ROOM);
+    expect(boxSize(withIconRoom(inst(), cpc, false, icons), cpc).h).toBe(cpc.height);
+    expect(boxSize(withIconRoom(inst(), plain, true, icons), plain).h).toBe(plain.height);
+    expect(boxSize(withIconRoom(inst({ h: 100 }), cpc, true, icons), cpc).h).toBe(100);
+  });
+
+  it('draws an icon ICON_H tall, smaller when the box is too narrow for it', () => {
+    const wide = { name: 'wide', viewBox: '0 0 400 100', body: '' };
+    expect(iconSize(icons.get('cpc')!, 140)).toEqual({ w: 56, h: 56 });
+    expect(iconSize(wide, 140)).toEqual({ w: 120, h: 30 });
+  });
+
+  it('moves a port on the top edge out from under the icon, to beside it', () => {
+    // Turned a quarter, the CPC has its inlet in the middle of the top edge.
+    const c = inst({ rotation: 90 });
+    expect(portGeom(withIconRoom(c, cpc, false, icons), cpc, 'in')).toMatchObject({ x: 0, dy: -1 });
+    const placed = withIconRoom(c, cpc, true, icons);
+    // Icon 56 wide: half of it plus a gap of 10, on the grid.
+    expect(placed.clearTop).toBe(40);
+    expect(portGeom(placed, cpc, 'in')).toMatchObject({ x: -40, dy: -1 });
+    // A port on another edge stays where it is.
+    expect(portGeom(placed, cpc, 'exhaust')).toMatchObject({ x: 0, dy: 1 });
+  });
+
+  it('reports entries that name an icon icons.js does not have, only when icons.js is there', () => {
+    const entries = [{ id: 'c1', kind: 'cpc' as const, icon: 'cpc' }, { id: 'c9', kind: 'cpc' as const, icon: 'nope' }];
+    expect(unknownIcons(entries, icons)).toEqual(['components.js: entry "c9" names the icon "nope", which icons.js does not have; it shows without an icon.']);
+    expect(unknownIcons(entries, new Map())).toEqual([]);
+  });
+});

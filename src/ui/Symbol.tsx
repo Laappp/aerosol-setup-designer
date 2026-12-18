@@ -1,10 +1,13 @@
 import type { ComponentInstance, ComponentType } from '../model/types';
 import { boxSize, portGeom, size } from '../model/geometry';
 import { overWhite } from '../model/colors';
+import { ICON_IN, ICON_ROOM, iconOf, iconSize } from '../library/icons';
 import { formatIn, fromBase, unitLabel, type Quantity } from '../model/units';
 import { GAS_PREFIX, ejector, formatConc, formatDilution, formatNumber, type Solution } from '../solver/solve';
 import { ACCENT, FONT, type Theme } from './theme';
 
+/** Id of the filter that draws icons in grays, defined in the canvas. */
+export const ICON_GRAY = 'icon-gray';
 const STROKE = '#000000';
 const SW = 1.4;
 
@@ -260,14 +263,24 @@ export function ComponentSymbol({
   if (sizeLine && shows('size')) lines.push({ text: sizeLine, kind: 'sub' });
   if (dilution && shows('dr')) lines.push({ text: dilution, kind: 'dr' });
 
+  // The icon sits on the middle of the top edge, half outside; the text moves down to clear it.
+  const icon = shows('icons') ? iconOf(comp, type) : undefined;
+  const iconDim = icon ? iconSize(icon, size(comp, type).w) : { w: 0, h: 0 };
+
   const lineHeight = 13;
-  const firstY = isBox ? -((lines.length - 1) * lineHeight) / 2 + 4 : h / 2 + 14;
+  const firstY = isBox ? -((lines.length - 1) * lineHeight) / 2 + 4 + (icon ? ICON_ROOM / 2 : 0) : h / 2 + 14;
 
   return (
     <g transform={`translate(${comp.x} ${comp.y})`}>
       <g transform={isBox ? undefined : `rotate(${comp.rotation})${comp.flip ? ' scale(1 -1)' : ''}`}>
         <Shape comp={comp} type={type} sol={sol} alert={alert} noFill={hide?.has('boxColors')} />
       </g>
+      {icon && (
+        // In black and white the icon is drawn in grays (filter in Canvas).
+        <g filter={hide?.has('boxColors') ? `url(#${ICON_GRAY})` : undefined}>
+          <svg x={-iconDim.w / 2} y={-h / 2 + ICON_IN - iconDim.h} width={iconDim.w} height={iconDim.h} viewBox={icon.viewBox} overflow="visible" dangerouslySetInnerHTML={{ __html: icon.body }} />
+        </g>
+      )}
       <g transform={isBox ? undefined : `translate(${comp.labelOffset?.dx ?? 0} ${comp.labelOffset?.dy ?? 0})`} onPointerDown={isBox ? undefined : onLabelDown}>
       {lines.map((l, i) => (
         <text
