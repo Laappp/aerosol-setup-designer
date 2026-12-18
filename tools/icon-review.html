@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Icon review</title>
+<style>
+  :root { --line: #d9dde3; --muted: #6a7482; --accent: #2563eb; --ok: #17803d; --bad: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 0; color: #1c2430; background: #f4f5f7; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  h1 { font-size: 16px; margin: 0 12px 0 0; }
+  .progress { color: var(--muted); }
+  .filters button.on { background: #e6eefc; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #f4f5f7; }
+  .spacer { flex: 1; }
+  main { max-width: 1100px; margin: 12px auto; padding: 0 16px 60px; }
+  .hint { color: var(--muted); margin: 4px 0 12px; }
+  .row { display: grid; grid-template-columns: 120px 1fr 230px; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; }
+  .row.ok { border-left-color: var(--ok); }
+  .row.no { border-left-color: var(--bad); }
+  .row.alt { border-left-color: var(--accent); }
+  .pic { height: 72px; display: grid; place-items: center; background: #fafbfc; border-radius: 6px; }
+  .pic svg { width: 110px; height: 66px; }
+  .pic .none { color: var(--muted); font-size: 12px; }
+  .name { font-weight: 600; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .info { font-size: 12px; color: #444; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .icon-name { font-size: 12px; color: var(--accent); }
+  .actions { display: grid; gap: 6px; }
+  .verdict { display: flex; gap: 6px; }
+  .verdict button { flex: 1; }
+  .verdict button.ok.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .verdict button.no.on { background: var(--bad); border-color: var(--bad); color: #fff; }
+  select { font: inherit; width: 100%; padding: 3px; border: 1px solid var(--line); border-radius: 6px; }
+  h2 { font-size: 14px; margin: 22px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  #out { width: 100%; height: 140px; font: 12px monospace; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Icon review</h1>
+  <span class="progress" id="progress"></span>
+  <span class="filters" id="filters"></span>
+  <span class="spacer"></span>
+  <button id="copy">Copy result</button>
+  <button id="reset" title="Clears all ticks">Start over</button>
+</header>
+<main>
+  <p class="hint">
+    For each component: <b>Matches</b> keeps the icon, <b>No match</b> removes it. To use another icon, pick it in the menu; the picture shows the choice.
+    Components without an icon are listed last, in case one of them fits. Your ticks are kept in this browser. When done, press <b>Copy result</b> and paste it to Claude.
+  </p>
+  <textarea id="out" readonly></textarea>
+  <div id="list"></div>
+</main>
+
+<script src="../public/components.js"></script>
+<script src="../public/icons.js"></script>
+<script>
+  const KEY = 'aerosol-setup-designer:icon-review';
+  const icons = window.SETUP_ICONS || {};
+  // The basic parts and generic instruments with an icon are defined in src/library/builtin.ts, not in components.js.
+  const builtin = [
+    { id: 'mfc', kind: 'basic part', name: 'MFC', icon: 'mfc' },
+    { id: 'cpc', kind: 'generic', name: 'CPC', icon: 'cpc' },
+    { id: 'smps', kind: 'generic', name: 'SMPS', icon: 'smps' },
+    { id: 'dma', kind: 'generic', name: 'DMA', icon: 'dma' },
+    { id: 'opc', kind: 'generic', name: 'OPC', icon: 'ops' },
+    { id: 'aps', kind: 'generic', name: 'APS', icon: 'aps' },
+    { id: 'elpi', kind: 'generic', name: 'ELPI', icon: 'elpi' },
+    { id: 'aeth', kind: 'generic', name: 'Aethalometer', icon: 'aethalometer' },
+  ];
+  // Diluters and gas sources are drawn as symbols, not boxes, so they never show an icon.
+  const entries = [...(window.SETUP_COMPONENTS || []).filter((e) => e.kind !== 'diluter' && e.kind !== 'source' && !e.hidden), ...builtin];
+  const label = (e) => e.name || [e.make, e.model].filter(Boolean).join(' ');
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { state = {}; }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  let filter = 'todo';
+
+  /** What the row stands at: ok, no, alt (another icon chosen), or todo. */
+  const status = (e) => {
+    const s = state[e.id];
+    if (s && s.icon !== undefined && s.icon !== (e.icon || '')) return 'alt';
+    if (s && s.verdict) return s.verdict;
+    return e.icon ? 'todo' : 'none';
+  };
+  const shownIcon = (e) => { const s = state[e.id]; return s && s.icon !== undefined ? s.icon : s && s.verdict === 'no' ? '' : e.icon || ''; };
+
+  const svg = (id) => { const ic = icons[id]; return ic ? `<svg viewBox="${ic.viewBox}">${ic.body}</svg>` : '<span class="none">no icon</span>'; };
+  const options = (current) => ['<option value="">— no icon —</option>', ...Object.entries(icons).map(([id, ic]) => `<option value="${id}"${id === current ? ' selected' : ''}>${ic.name === id ? id : ic.name + ': ' + id}</option>`)].join('');
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  function row(e) {
+    const st = status(e);
+    const div = document.createElement('div');
+    div.className = `row ${st}`;
+    const icon = shownIcon(e);
+    div.innerHTML = `
+      <div class="pic">${svg(icon)}</div>
+      <div>
+        <div class="name">${esc(label(e))}</div>
+        <div class="meta">${esc(e.kind)} · id ${esc(e.id)}${e.icon ? ` · proposed icon <span class="icon-name">${esc(e.icon)}</span>` : ''}</div>
+        ${e.info ? `<div class="info">${esc(e.info)}</div>` : ''}
+      </div>
+      <div class="actions">
+        ${e.icon ? `<div class="verdict"><button class="ok${st === 'ok' ? ' on' : ''}">Matches</button><button class="no${st === 'no' ? ' on' : ''}">No match</button></div>` : ''}
+        <select title="Another icon">${options(icon)}</select>
+      </div>`;
+    const set = (patch) => { state[e.id] = { ...state[e.id], ...patch }; save(); render(); };
+    div.querySelector('.ok')?.addEventListener('click', () => set({ verdict: 'ok', icon: undefined }));
+    div.querySelector('.no')?.addEventListener('click', () => set({ verdict: 'no', icon: undefined }));
+    div.querySelector('select').addEventListener('change', (ev) => {
+      const v = ev.target.value;
+      set(v === (e.icon || '') ? { icon: undefined } : { icon: v, verdict: undefined });
+    });
+    return div;
+  }
+
+  const FILTERS = [['todo', 'To check'], ['ok', 'Matches'], ['no', 'No match'], ['alt', 'Other icon'], ['none', 'No icon'], ['all', 'All']];
+  function render() {
+    const counts = {};
+    for (const e of entries) counts[status(e)] = (counts[status(e)] || 0) + 1;
+    const mapped = entries.filter((e) => e.icon).length;
+    const checked = entries.filter((e) => e.icon && status(e) !== 'todo').length;
+    document.getElementById('progress').textContent = `${checked} of ${mapped} proposed icons checked`;
+    const f = document.getElementById('filters');
+    f.innerHTML = '';
+    for (const [key, text] of FILTERS) {
+      const b = document.createElement('button');
+      b.textContent = `${text} (${key === 'all' ? entries.length : counts[key] || 0})`;
+      if (key === filter) b.className = 'on';
+      b.onclick = () => { filter = key; render(); };
+      f.appendChild(b);
+    }
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    const shown = entries.filter((e) => filter === 'all' || status(e) === filter);
+    const withIcon = shown.filter((e) => e.icon);
+    const without = shown.filter((e) => !e.icon);
+    withIcon.forEach((e) => list.appendChild(row(e)));
+    if (without.length) {
+      const h = document.createElement('h2');
+      h.textContent = 'Without an icon';
+      list.appendChild(h);
+      without.forEach((e) => list.appendChild(row(e)));
+    }
+    if (!shown.length) list.innerHTML = '<p class="hint">Nothing here.</p>';
+  }
+
+  document.getElementById('copy').onclick = async () => {
+    const result = {};
+    for (const e of entries) {
+      const st = status(e);
+      if (st === 'ok') result[e.id] = 'ok';
+      else if (st === 'no') result[e.id] = 'remove';
+      else if (st === 'alt') result[e.id] = shownIcon(e) || 'remove';
+      else if (st === 'todo') result[e.id] = 'unchecked';
+    }
+    const text = 'Icon review result: ' + JSON.stringify(result);
+    const out = document.getElementById('out');
+    out.style.display = 'block';
+    out.value = text;
+    out.select();
+    try { await navigator.clipboard.writeText(text); document.getElementById('copy').textContent = 'Copied'; } catch { document.getElementById('copy').textContent = 'Select and copy below'; }
+    setTimeout(() => (document.getElementById('copy').textContent = 'Copy result'), 2000);
+  };
+  document.getElementById('reset').onclick = () => { if (confirm('Clear all ticks?')) { state = {}; save(); render(); } };
+  render();
+</script>
+</body>
+</html>
