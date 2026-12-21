@@ -66,7 +66,8 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           <a href={ICON_REPO} target="_blank" rel="noreferrer">
             Aerosol icon project
           </a>{' '}
-          (doi:10.5281/zenodo.22691988) and are under the GNU General Public License version 3, in ICONS_LICENSE.txt beside the app. They are in a
+          (doi:10.5281/zenodo.22691988) and are under the MIT license; see ICONS_LICENSE.txt beside the app. Earlier versions of the icon project
+          were under the GNU General Public License version 3, and its Zenodo record may still say so until it is updated. The icons are in a
           file of their own, icons.js, and are not part of the app itself. Drawings exported with icons contain this artwork.
         </p>
 

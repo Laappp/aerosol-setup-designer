@@ -33,6 +33,24 @@ export function readIcons(raw: unknown): Map<string, Icon> {
 /** The icons icons.js holds; empty when the file is missing. */
 export const ICONS: ReadonlyMap<string, Icon> = readIcons((globalThis as { SETUP_ICONS?: unknown }).SETUP_ICONS);
 
+/** Reads the matches that icons.js sets, component id to icon id; anything else is left out. */
+export function readMatches(raw: unknown): Map<string, string> {
+  if (!raw || typeof raw !== 'object') return new Map();
+  return new Map(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== ''));
+}
+
+/** Which component shows which icon, from setup_designer_ids in the icon project's icons.json; empty without icons.js. */
+export const ICON_MATCHES: ReadonlyMap<string, string> = readMatches((globalThis as { SETUP_ICON_MATCHES?: unknown }).SETUP_ICON_MATCHES);
+
+/**
+ * The type with the icon icons.js matches to its id, when icons.js has that icon.
+ * Without a match it keeps the icon its entry names (components.js or builtin.ts), as a fallback.
+ */
+export function withMatchedIcon<T extends { id: string; icon?: string }>(type: T, matches: ReadonlyMap<string, string> = ICON_MATCHES, icons: ReadonlyMap<string, unknown> = ICONS): T {
+  const icon = matches.get(type.id);
+  return icon && icons.has(icon) ? { ...type, icon } : type;
+}
+
 /** Id of the icon a component shows: its own choice ('' = none), else the one of its type. Only boxes have icons. */
 export function iconId(c: Pick<ComponentInstance, 'icon'>, type: ComponentType): string {
   if (type.shape !== 'box') return '';

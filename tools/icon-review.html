@@ -49,7 +49,8 @@
 <main>
   <p class="hint">
     For each component: <b>Matches</b> keeps the icon, <b>No match</b> removes it. To use another icon, pick it in the menu; the picture shows the choice.
-    Components without an icon are listed last, in case one of them fits. Your ticks are kept in this browser. When done, press <b>Copy result</b> and paste it to Claude.
+    Components without an icon are listed last, in case one of them fits. Each icon says where it comes from: <b>icon project</b> (setup_designer_ids in its icons.json, edited in its meta.yaml)
+    or, for a component without a match there, <b>components.js</b> (its <code>icon:</code> field). Your ticks are kept in this browser. When done, press <b>Copy result</b> and paste it to Claude.
   </p>
   <textarea id="out" readonly></textarea>
   <div id="list"></div>
@@ -60,19 +61,22 @@
 <script>
   const KEY = 'aerosol-setup-designer:icon-review';
   const icons = window.SETUP_ICONS || {};
+  // Component id to icon id, from setup_designer_ids in the icon project's icons.json. They come first, as in the app.
+  const matches = window.SETUP_ICON_MATCHES || {};
   // The basic parts and generic instruments with an icon are defined in src/library/builtin.ts, not in components.js.
   const builtin = [
     { id: 'mfc', kind: 'basic part', name: 'MFC', icon: 'mfc' },
-    { id: 'cpc', kind: 'generic', name: 'CPC', icon: 'cpc' },
+    { id: 'cpc', kind: 'generic', name: 'CPC', icon: 'cpc-1' },
     { id: 'smps', kind: 'generic', name: 'SMPS', icon: 'smps' },
-    { id: 'dma', kind: 'generic', name: 'DMA', icon: 'dma' },
+    { id: 'dma', kind: 'generic', name: 'DMA', icon: 'dma-1' },
     { id: 'opc', kind: 'generic', name: 'OPC', icon: 'ops' },
     { id: 'aps', kind: 'generic', name: 'APS', icon: 'aps' },
     { id: 'elpi', kind: 'generic', name: 'ELPI', icon: 'elpi' },
-    { id: 'aeth', kind: 'generic', name: 'Aethalometer', icon: 'aethalometer' },
+    { id: 'aeth', kind: 'generic', name: 'Aethalometer', icon: 'ae33' },
   ];
   // Diluters and gas sources are drawn as symbols, not boxes, so they never show an icon.
-  const entries = [...(window.SETUP_COMPONENTS || []).filter((e) => e.kind !== 'diluter' && e.kind !== 'source' && !e.hidden), ...builtin];
+  const entries = [...(window.SETUP_COMPONENTS || []).filter((e) => e.kind !== 'diluter' && e.kind !== 'source' && !e.hidden), ...builtin]
+    .map((e) => (icons[matches[e.id]] ? { ...e, icon: matches[e.id], from: 'icon project' } : e.icon ? { ...e, from: 'components.js' } : e));
   const label = (e) => e.name || [e.make, e.model].filter(Boolean).join(' ');
 
   let state = {};
@@ -102,7 +106,7 @@
       <div class="pic">${svg(icon)}</div>
       <div>
         <div class="name">${esc(label(e))}</div>
-        <div class="meta">${esc(e.kind)} · id ${esc(e.id)}${e.icon ? ` · proposed icon <span class="icon-name">${esc(e.icon)}</span>` : ''}</div>
+        <div class="meta">${esc(e.kind)} · id ${esc(e.id)}${e.icon ? ` · proposed icon <span class="icon-name">${esc(e.icon)}</span> from ${esc(e.from)}` : ''}</div>
         ${e.info ? `<div class="info">${esc(e.info)}</div>` : ''}
       </div>
       <div class="actions">
@@ -159,7 +163,8 @@
       else if (st === 'alt') result[e.id] = shownIcon(e) || 'remove';
       else if (st === 'todo') result[e.id] = 'unchecked';
     }
-    const text = 'Icon review result: ' + JSON.stringify(result);
+    const from = (where) => Object.keys(result).filter((id) => entries.find((e) => e.id === id)?.from === where);
+    const text = 'Icon review result: ' + JSON.stringify(result) + '\nFrom the icon project: ' + JSON.stringify(from('icon project'));
     const out = document.getElementById('out');
     out.style.display = 'block';
     out.value = text;
