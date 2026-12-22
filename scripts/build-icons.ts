@@ -34,7 +34,7 @@ if (!Array.isArray(manifest.icons)) {
 const entries = (manifest.icons as unknown[]).filter((e): e is Entry => !!e && typeof e === 'object' && typeof (e as Entry).id === 'string');
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : v == null ? [] : [v]).map((x) => String(x).trim()).filter(Boolean);
 
-const icons: Record<string, { name: string; viewBox: string; body: string }> = {};
+const icons: Record<string, { name: string; viewBox: string; frame: string; body: string }> = {};
 for (const e of [...entries].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1))) {
   const id = String(e.id);
   const file = join(dir, typeof e.file === 'string' ? e.file : join('svg', `${id}.svg`));

@@ -4,14 +4,25 @@ import { GRID, boxSize } from '../model/geometry';
 /** An instrument icon from icons.js: the markup inside an SVG, drawn in its viewBox. */
 export interface Icon {
   name: string;
+  /** The part of the icon's canvas that the drawing covers. */
   viewBox: string;
   body: string;
+  /** The icon's whole canvas, "x y width height"; the same for every icon of the set. Older icons.js files lack it. */
+  frame?: string;
 }
 
-/** Height of an icon on the drawing, by its size (see ComponentInstance.iconSize). It sits on the middle of the top edge of its box, its bottom ICON_IN inside the box. */
+/**
+ * Height on the drawing of a whole icon canvas, by icon size (see ComponentInstance.iconSize). Every icon is drawn
+ * at the scale that gives its canvas this height, so the icons keep their sizes relative to each other: a drawing
+ * that fills more of its canvas is drawn larger. On the 112 x 98 canvas of the icon project, large draws the canvas
+ * 90 px high (about 0.92 px per unit), so a drawing of median height, 56 units, is about 51 px tall.
+ */
+export const CANVAS_HEIGHTS = { S: 52, M: 71, L: 90 } as const;
+/** Height of an icon without a canvas (an older icons.js): the drawing itself is this tall. */
 export const ICON_HEIGHTS = { S: 32, M: 44, L: 56 } as const;
 export type IconSize = keyof typeof ICON_HEIGHTS;
 export const ICON_H = ICON_HEIGHTS.L;
+/** An icon sits on the middle of the top edge of its box, the bottom of its drawing this far inside the box. */
 export const ICON_IN = 18;
 
 /** The size a component's icon is drawn at; large unless the user chose another. */
@@ -22,7 +33,8 @@ export const ICON_ROOM = 20;
 const PORT_GAP = 10;
 
 const isIcon = (v: unknown): v is Icon =>
-  !!v && typeof v === 'object' && ['name', 'viewBox', 'body'].every((k) => typeof (v as Record<string, unknown>)[k] === 'string');
+  !!v && typeof v === 'object' && ['name', 'viewBox', 'body'].every((k) => typeof (v as Record<string, unknown>)[k] === 'string') &&
+  ['string', 'undefined'].includes(typeof (v as Record<string, unknown>).frame);
 
 /** Reads the icons that icons.js sets; anything else is left out. */
 export function readIcons(raw: unknown): Map<string, Icon> {
@@ -64,11 +76,14 @@ export function iconOf(c: Pick<ComponentInstance, 'icon'>, type: ComponentType, 
 }
 
 /**
- * Drawn size of an icon on a box of width w: `height` tall, but narrower than the box by 10 px on each side,
- * so a wide icon is drawn smaller. Its bottom stays ICON_IN inside the box.
+ * Drawn size of an icon on a box of width w. With a canvas, the drawing keeps its share of it: one scale for all
+ * icons of a size. Without one, the drawing is ICON_HEIGHTS tall. Either way it is narrower than the box by 10 px
+ * on each side, so a wide icon on a narrow box is drawn smaller. Its bottom stays ICON_IN inside the box.
  */
-export function iconBox(icon: Icon, w: number, height: number = ICON_H): { w: number; h: number } {
+export function iconBox(icon: Icon, w: number, size: IconSize = 'L'): { w: number; h: number } {
   const [, , vw, vh] = icon.viewBox.split(' ').map(Number);
+  const frameH = icon.frame ? Number(icon.frame.trim().split(/\s+/)[3]) : NaN;
+  const height = frameH > 0 ? (vh * CANVAS_HEIGHTS[size]) / frameH : ICON_HEIGHTS[size];
   const h = Math.min(height, ((w - 20) * vh) / vw);
   return { w: (h * vw) / vh, h };
 }
@@ -83,6 +98,6 @@ export function withIconRoom<C extends ComponentInstance>(c: C, type: ComponentT
   if (!icon) return c;
   const placed = c.h === undefined ? { ...c, h: type.height + ICON_ROOM } : c;
   const { w } = boxSize(placed, type);
-  const clearTop = Math.min(Math.ceil((iconBox(icon, w, ICON_HEIGHTS[iconSizeOf(c)]).w / 2 + PORT_GAP) / GRID) * GRID, w / 2 - GRID);
+  const clearTop = Math.min(Math.ceil((iconBox(icon, w, iconSizeOf(c)).w / 2 + PORT_GAP) / GRID) * GRID, w / 2 - GRID);
   return { ...placed, clearTop };
 }
