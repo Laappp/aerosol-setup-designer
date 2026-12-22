@@ -1,6 +1,6 @@
 import type { ComponentType, Material, Project } from '../model/types';
 import { DILUTER_PORTS, EJECTOR_FLOWS, EJECTOR_PORTS, expandEntry, readCatalog, type CatalogEntry } from './catalog';
-import { ICONS } from './icons';
+import { ICONS, ICON_MATCHES, withMatchedIcon } from './icons';
 
 /**
  * The basic parts: the ones with their own symbol or their own rule in the flow solver.
@@ -128,29 +128,35 @@ export const CORE_TYPES: ComponentType[] = [
     ports: DILUTER_PORTS, params: { mode: 'line' },
   },
   // Generic instruments: not in the list, but older setups use them, and the example does when components.js is missing.
-  expandEntry({ id: 'cpc', kind: 'cpc', name: 'CPC', flow: 1.0, cutoff: 10, hidden: true, icon: 'cpc' }),
+  // Their icons come from the matches in icons.js; the ones named here are the fallback.
+  expandEntry({ id: 'cpc', kind: 'cpc', name: 'CPC', flow: 1.0, cutoff: 10, hidden: true, icon: 'cpc-1' }),
   expandEntry({ id: 'smps', kind: 'smps', name: 'SMPS', dma: 'TSI 3081A Long DMA', cpc: 'TSI CPC 3775', sizeMin: 10, sizeMax: 800, hidden: true, icon: 'smps' }),
-  expandEntry({ id: 'dma', kind: 'dma', name: 'DMA', sizeMin: 10, sizeMax: 1000, hidden: true, icon: 'dma' }),
+  expandEntry({ id: 'dma', kind: 'dma', name: 'DMA', sizeMin: 10, sizeMax: 1000, hidden: true, icon: 'dma-1' }),
   expandEntry({ id: 'opc', kind: 'instrument', name: 'OPC', flow: 1.2, hidden: true, icon: 'ops' }),
   expandEntry({ id: 'aps', kind: 'instrument', name: 'APS', flow: 5.0, hidden: true, icon: 'aps' }),
   expandEntry({ id: 'elpi', kind: 'instrument', name: 'ELPI', flow: 10.0, hidden: true, icon: 'elpi' }),
-  expandEntry({ id: 'aeth', kind: 'instrument', name: 'Aethalometer', flow: 5.0, hidden: true, icon: 'aethalometer' }),
+  expandEntry({ id: 'aeth', kind: 'instrument', name: 'Aethalometer', flow: 5.0, hidden: true, icon: 'ae33' }),
   expandEntry({ id: 'generic', kind: 'instrument', name: 'Instrument', flow: 1.0, hidden: true }),
 ];
 
 const catalog = readCatalog((globalThis as { SETUP_COMPONENTS?: unknown }).SETUP_COMPONENTS, CORE_TYPES.map((t) => t.id));
 
 /** What was wrong with components.js, as messages for the user; empty when all of it could be read. */
-export const CATALOG_ERRORS: string[] = [...catalog.errors, ...unknownIcons(catalog.used, ICONS)];
+export const CATALOG_ERRORS: string[] = [...catalog.errors, ...unknownIcons(catalog.used, ICONS, ICON_MATCHES)];
 
-/** Entries that name an icon icons.js does not have; they show without one. Without icons.js there is nothing to check. */
-export function unknownIcons(entries: CatalogEntry[], icons: ReadonlyMap<string, unknown>, source = 'components.js'): string[] {
+/**
+ * Entries that name an icon icons.js does not have and have no match in icons.js; they show without one.
+ * Without icons.js there is nothing to check.
+ */
+export function unknownIcons(entries: CatalogEntry[], icons: ReadonlyMap<string, unknown>, matches: ReadonlyMap<string, string> = new Map(), source = 'components.js'): string[] {
   if (!icons.size) return [];
-  return entries.filter((e) => e.icon && !icons.has(e.icon)).map((e) => `${source}: entry "${e.id}" names the icon "${e.icon}", which icons.js does not have; it shows without an icon.`);
+  return entries
+    .filter((e) => e.icon && !icons.has(e.icon) && !icons.has(matches.get(e.id) ?? ''))
+    .map((e) => `${source}: entry "${e.id}" names the icon "${e.icon}", which icons.js does not have; it shows without an icon.`);
 }
 
-/** The basic parts and everything components.js lists. */
-export const BUILTIN_TYPES: ComponentType[] = [...CORE_TYPES, ...catalog.types];
+/** The basic parts and everything components.js lists, each with the icon icons.js matches to it, else the one its entry names. */
+export const BUILTIN_TYPES: ComponentType[] = [...CORE_TYPES, ...catalog.types].map((t) => withMatchedIcon(t));
 
 export const DEFAULT_MATERIALS: Material[] = [
   { id: 'ss', name: 'Stainless steel', color: '#7a8798', dash: '' },

@@ -14,7 +14,10 @@ const ATTRIBUTES = new Set([
 ]);
 
 export interface IconMarkup {
+  /** The drawing: the part of the file it covers. */
   viewBox: string;
+  /** The file's own viewBox: the canvas of the icon set. Icons on one canvas are drawn at one scale. */
+  frame: string;
   body: string;
 }
 
@@ -48,9 +51,11 @@ export function convertIcon(svg: string, prefix: string): IconMarkup {
     .replace(/url\(\s*#([^)\s]+)\s*\)/g, (_, id: string) => `url(#${prefix}-${id})`)
     .replace(/>\s+</g, '><')
     .trim();
-  // Cropped to the drawing, so every icon shows at the same size; the file's own frame when it cannot be measured.
+  // Cropped to the drawing, so it can sit on its box; the file's own frame when it cannot be measured.
+  // The frame is kept too: its size sets the scale, so a small instrument stays smaller than a large one.
   const box = drawingBox(body);
-  return { viewBox: (box ?? numbers).map((v) => +v.toFixed(3)).join(' '), body };
+  const fmt = (v: number[]) => v.map((x) => +x.toFixed(3)).join(' ');
+  return { viewBox: fmt(box ?? numbers), frame: fmt(numbers), body };
 }
 
 /** An affine transform [a, b, c, d, e, f], as in SVG's matrix(). */

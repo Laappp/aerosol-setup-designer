@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { endOn, type ComponentInstance, type ComponentType, type Material, type Note, type NoteBox, type Tube, type TubeEnd } from '../model/types';
 import { BOX_MIN, endLabel } from '../model/notes';
 import { overWhite, swatchesInUse } from '../model/colors';
-import { ICONS, ICON_HEIGHTS, iconOf, iconSizeOf, withIconRoom, type IconSize } from '../library/icons';
+import { CANVAS_HEIGHTS, ICONS, iconOf, iconSizeOf, withIconRoom, type IconSize } from '../library/icons';
 import { COMP_MIN, COMP_STEP, boxSize, snap, snapSize } from '../model/geometry';
 import { UNITS, fromBase, toBase, unitOf, type Quantity } from '../model/units';
 import { DASH_PRESETS, DIAMETER_PRESETS, typeMap } from '../library/builtin';
@@ -13,13 +13,15 @@ import { NumInput } from './NumInput';
 import { DISPLAY_OPTIONS } from './theme';
 import { METHOD, type MethodSection } from './methods';
 
+const ICON_SIZE_NAMES = { S: 'Small', M: 'Medium', L: 'Large' } as const;
+
 /** Small, medium or large icon; value null = several icons of different sizes, none marked. */
 function IconSizeButtons({ value, onChange }: { value: IconSize | null; onChange: (size: IconSize) => void }) {
   return (
     <Field label="Icon size">
       <div className="sizes">
         {(['S', 'M', 'L'] as const).map((s) => (
-          <button key={s} type="button" className={value === s ? 'on' : undefined} title={`${ICON_HEIGHTS[s]} px tall`} onClick={() => onChange(s)}>
+          <button key={s} type="button" className={value === s ? 'on' : undefined} title={`${ICON_SIZE_NAMES[s]}: every icon at ${Math.round((CANVAS_HEIGHTS[s] / CANVAS_HEIGHTS.L) * 100)} %`} onClick={() => onChange(s)}>
             {s}
           </button>
         ))}

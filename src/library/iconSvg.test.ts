@@ -7,7 +7,7 @@ describe('convertIcon', () => {
   it('keeps the drawing without the bounding box, cropped to what it draws', () => {
     const icon = convertIcon(wrap('<g transform="scale(2)">\n  <path d="M1 1L4 3Z" fill="#D9D9D9" stroke="#000000" stroke-width="0.5" />\n</g>'), 'i-cpc');
     // Points (2, 2) to (8, 6), plus half the stroke: 0.5 scaled by 2, halved.
-    expect(icon).toEqual({ viewBox: '1.5 1.5 7 5', body: '<g transform="scale(2)"><path d="M1 1L4 3Z" fill="#D9D9D9" stroke="#000000" stroke-width="0.5" /></g>' });
+    expect(icon).toEqual({ viewBox: '1.5 1.5 7 5', frame: '0 0 10 20', body: '<g transform="scale(2)"><path d="M1 1L4 3Z" fill="#D9D9D9" stroke="#000000" stroke-width="0.5" /></g>' });
   });
 
   it('keeps the frame of the file when the drawing cannot be measured', () => {

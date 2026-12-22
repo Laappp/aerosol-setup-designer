@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICON_ROOM, iconBox, iconOf, readIcons, withIconRoom } from './icons';
+import { CANVAS_HEIGHTS, ICON_ROOM, iconBox, iconOf, readIcons, readMatches, withIconRoom, withMatchedIcon } from './icons';
 import { expandEntry, entryLine } from './catalog';
 import { unknownIcons } from './builtin';
 import { boxSize, portGeom } from '../model/geometry';
@@ -39,8 +39,24 @@ describe('icons', () => {
   it('draws an icon ICON_H tall, smaller when the box is too narrow for it', () => {
     const wide = { name: 'wide', viewBox: '0 0 400 100', body: '' };
     expect(iconBox(icons.get('cpc')!, 140)).toEqual({ w: 56, h: 56 });
-    expect(iconBox(icons.get('cpc')!, 140, 32)).toEqual({ w: 32, h: 32 });
+    expect(iconBox(icons.get('cpc')!, 140, 'S')).toEqual({ w: 32, h: 32 });
     expect(iconBox(wide, 140)).toEqual({ w: 120, h: 30 });
+  });
+
+  it('draws icons with a canvas at one scale, so they keep their sizes relative to each other', () => {
+    // On a 112 x 98 canvas, large draws the canvas CANVAS_HEIGHTS.L high: a drawing 56 high at 56/98 of that, one 28 high at half as much.
+    const big = { name: 'big', viewBox: '20 10 70 56', frame: '0 0 112 98', body: '' };
+    const small = { name: 'small', viewBox: '40 30 21 28', frame: '0 0 112 98', body: '' };
+    expect(iconBox(big, 140).h).toBeCloseTo((56 * CANVAS_HEIGHTS.L) / 98);
+    expect(iconBox(big, 140).w).toBeCloseTo((70 * CANVAS_HEIGHTS.L) / 98);
+    expect(iconBox(small, 140).h).toBeCloseTo(iconBox(big, 140).h / 2);
+    // Medium and small scale all of them alike.
+    expect(iconBox(small, 140, 'S').h).toBeCloseTo((28 * CANVAS_HEIGHTS.S) / 98);
+    expect(iconBox(big, 140, 'M').h / iconBox(small, 140, 'M').h).toBeCloseTo(2);
+    // A box too narrow for the drawing still makes it smaller.
+    expect(iconBox(big, 60)).toEqual({ w: 40, h: 32 });
+    // A canvas that is not a string is not an icon.
+    expect(readIcons({ x: { ...small, frame: 5 } }).size).toBe(0);
   });
 
   it('moves a port on the top edge out from under the icon, to beside it', () => {
@@ -61,5 +77,20 @@ describe('icons', () => {
     const entries = [{ id: 'c1', kind: 'cpc' as const, icon: 'cpc' }, { id: 'c9', kind: 'cpc' as const, icon: 'nope' }];
     expect(unknownIcons(entries, icons)).toEqual(['components.js: entry "c9" names the icon "nope", which icons.js does not have; it shows without an icon.']);
     expect(unknownIcons(entries, new Map())).toEqual([]);
+    // A match in icons.js wins, so the name in components.js is not used and not reported.
+    expect(unknownIcons(entries, icons, new Map([['c9', 'cpc']]))).toEqual([]);
+  });
+
+  it('takes the icon matched in icons.js first, else the one of the entry', () => {
+    const more = readIcons({ cpc: { name: 'CPC', viewBox: '0 0 10 10', body: '' }, magic: { name: 'MAGIC', viewBox: '0 0 10 10', body: '' } });
+    const matches = readMatches({ c1: 'magic', c2: 'cpc', c3: 'gone', bad: 5 });
+    expect([...matches.keys()]).toEqual(['c1', 'c2', 'c3']);
+    expect(withMatchedIcon(cpc, matches, more).icon).toBe('magic');
+    expect(withMatchedIcon(plain, matches, more).icon).toBe('cpc');
+    // No match, or a match to an icon icons.js lacks: the entry's own icon, or none.
+    expect(withMatchedIcon({ ...cpc, id: 'c4' }, matches, more).icon).toBe('cpc');
+    expect(withMatchedIcon({ ...cpc, id: 'c3' }, matches, more).icon).toBe('cpc');
+    expect(withMatchedIcon({ ...plain, id: 'c4' }, matches, more).icon).toBeUndefined();
+    expect(readMatches(undefined).size).toBe(0);
   });
 });
